@@ -158,6 +158,22 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
 
             Divider()
 
+            debugUnlockMenu
+
+            Button {
+                applyDebugProgress {
+                    await viewModel.debugResetToday()
+                }
+            } label: {
+                Label {
+                    Text(verbatim: "Reset progres hari ini")
+                } icon: {
+                    Image(systemName: "arrow.counterclockwise")
+                }
+            }
+
+            Divider()
+
             Section {
                 debugDayStateButton(.missed, title: ".missed")
                 debugDayStateButton(.current, title: ".current")
@@ -184,6 +200,40 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
             }
         }
         .disabled(viewModel.rows.isEmpty)
+    }
+
+    /// Saves real progress so every item before the chosen one is done and it becomes current.
+    private var debugUnlockMenu: some View {
+        Menu {
+            ForEach(Array(viewModel.rows.enumerated()), id: \.element.id) { index, row in
+                Button {
+                    applyDebugProgress {
+                        await viewModel.debugUnlock(through: row.id)
+                    }
+                } label: {
+                    Label {
+                        Text(verbatim: "\(index + 1). ") + Text(LocalizedStringKey(row.titleKey))
+                    } icon: {
+                        Image(systemName: row.status == .next ? "checkmark" : "circle")
+                    }
+                }
+            }
+        } label: {
+            Label {
+                Text(verbatim: "Buka hingga latihan")
+            } icon: {
+                Image(systemName: "lock.open")
+            }
+        }
+    }
+
+    /// Clears any state preview first, so the saved progress is what Beranda shows.
+    private func applyDebugProgress(_ change: @escaping () async -> Void) {
+        clearDebugDayState()
+
+        Task {
+            await change()
+        }
     }
 
     private func debugDayStateButton(
@@ -604,6 +654,8 @@ private final class MockHomeViewModel: HomeViewModelProtocol {
     func synchronizeCalendarDay() {}
     func returnToToday() { selectedDate = .now }
     func begin(from itemID: String?) {}
+    func debugUnlock(through itemID: String) async {}
+    func debugResetToday() async {}
 }
 
 @MainActor

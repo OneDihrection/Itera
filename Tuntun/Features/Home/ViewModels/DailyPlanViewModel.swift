@@ -288,6 +288,39 @@ final class DailyPlanViewModel: DailyPlanSessionReporting {
         }
     }
 
+    #if DEBUG
+    // MARK: - Debug
+
+    /// Debug builds only: saves today's progress with every shown item before `itemID` done and
+    /// the rest undone, so `itemID` becomes the current card. Deliberately writes real progress.
+    /// Ignored while a plan runs, so the open item's progress never shifts under it.
+    func debugUnlock(through itemID: String) async {
+        guard !isRunning,
+              let index = items.firstIndex(where: { $0.id == itemID }) else {
+            return
+        }
+
+        await debugSaveToday(completed: Set(items[..<index].map(\.id)))
+    }
+
+    /// Debug builds only: clears today's completed items.
+    func debugResetToday() async {
+        guard !isRunning else {
+            return
+        }
+
+        await debugSaveToday(completed: [])
+    }
+
+    private func debugSaveToday(completed: Set<String>) async {
+        progress = progress.current(on: .now)
+        progress.completed = completed
+        progress.planned = items.map(\.id)
+
+        await saveProgress()
+    }
+    #endif
+
     var completedCount: Int {
         items.filter { progress.completed.contains($0.id) }.count
     }

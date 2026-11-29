@@ -33,6 +33,13 @@ protocol HomeViewModelProtocol: AnyObject, Observable {
     func returnToToday()
     /// Starts today's plan at the first undone item, or at `itemID` when a card was tapped.
     func begin(from itemID: String?)
+
+    #if DEBUG
+    /// Debug builds only: saves today's progress so every item before `itemID` is done.
+    func debugUnlock(through itemID: String) async
+    /// Debug builds only: clears today's completed items.
+    func debugResetToday() async
+    #endif
 }
 
 /// Beranda: exposes `HomeRouter`'s navigation stack, Preferences panel and the full-screen cover that runs
@@ -235,6 +242,18 @@ final class HomeScreenViewModel: HomeViewModelProtocol {
     func begin(from itemID: String?) {
         plan.begin(from: itemID)
     }
+
+    #if DEBUG
+    func debugUnlock(through itemID: String) async {
+        await plan.debugUnlock(through: itemID)
+        await loadHistoricalProgress()
+    }
+
+    func debugResetToday() async {
+        await plan.debugResetToday()
+        await loadHistoricalProgress()
+    }
+    #endif
 
     private func loadHistoricalProgress() async {
         do {
