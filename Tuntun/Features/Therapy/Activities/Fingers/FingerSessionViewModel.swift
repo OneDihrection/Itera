@@ -599,7 +599,10 @@ final class FingerSessionViewModel: FingerSessionViewModelProtocol {
             if errorKey?.hasPrefix("camera.") == true {
                 errorKey = nil
             }
-            if trackingReady, calibrationMessage != "calibration.intro" {
+            if trackingReady, calibrationMessage == "calibration.intro" {
+                // Tracking runs through the opening narration; only scoring waits for it.
+                engine.preview(hand, now: now)
+            } else if trackingReady {
                 let previousCompletion = activity.holdCompletionID
                 engine.observe(hand, now: now)
                 if previousCompletion == nil, activity.holdCompletionID != nil {

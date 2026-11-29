@@ -79,6 +79,10 @@ struct MovementActivity: TherapyActivity {
     init(configuration: SessionActivity, scriptedGuidance: Bool = false) {
         self.configuration = configuration
         self.scriptedGuidance = scriptedGuidance
+
+        // Nothing has been seen yet, so the status chip starts "not in position" until
+        // evidence settles, as Balancing and finger sessions do.
+        snapshot.trackingMessage = "session.movementTrackingLost"
     }
     var presentation: ActivityPresentation {
         var value = snapshot
@@ -152,8 +156,11 @@ struct MovementActivity: TherapyActivity {
             case .redo:
                 let currentViewport = viewport
                 let currentSet = setNumber
+                let currentTracking = snapshot.trackingMessage
                 self = MovementActivity(configuration: configuration, scriptedGuidance: scriptedGuidance)
                 setNumber = currentSet
+                // A redo restarts the step, not what the camera sees.
+                snapshot.trackingMessage = currentTracking
                 if let currentViewport {
                     _ = handle(.viewport(currentViewport))
                 }
@@ -251,7 +258,8 @@ struct MovementActivity: TherapyActivity {
         lastValid = nil
         snapshot.guide = nil
         snapshot.progress = 0
-        snapshot.trackingMessage = nil
+        // The tracking status is kept: only the debounce restarts, so an interruption never
+        // reports the patient in position without evidence.
         cueHolding = false
         cueCandidate = false
         cueSince = nil

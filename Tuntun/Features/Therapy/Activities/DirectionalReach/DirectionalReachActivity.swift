@@ -66,7 +66,13 @@ struct DirectionalReachActivity: TherapyActivity {
     /// Seconds the trailing samples must span before their mean can become the peak.
     private static let peakMinimumSpan = 0.3
 
-    init(configuration: SessionActivity) { self.configuration = configuration }
+    init(configuration: SessionActivity) {
+        self.configuration = configuration
+
+        // Nothing has been seen yet, so the status chip starts "not in position".
+        snapshot.trackingMessage = "session.reachTrackingLost"
+    }
+
     var presentation: ActivityPresentation {
         var value = snapshot
         value.direction = direction
@@ -87,7 +93,9 @@ struct DirectionalReachActivity: TherapyActivity {
         let before = presentation
         switch event {
         case .nextSet:
+            let tracking = snapshot.trackingMessage
             snapshot = ReachSnapshot()
+            snapshot.trackingMessage = tracking
             snapshot.instruction = "session.countdown"
             snapshot.seconds = 3
             phase = .countdown

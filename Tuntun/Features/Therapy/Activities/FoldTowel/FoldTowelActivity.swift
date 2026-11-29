@@ -37,7 +37,13 @@ struct FoldTowelActivity: TherapyActivity {
     /// Longest stretch of missing or weak evidence bridged by holding the last state.
     private static let dropoutBridge = 0.1
 
-    init(configuration: SessionActivity) { self.configuration = configuration }
+    init(configuration: SessionActivity) {
+        self.configuration = configuration
+
+        // Nothing has been seen yet, so the status chip starts "not in position" until the
+        // first measured hand.
+        snapshot.trackingMessage = "towel.trackingLost"
+    }
 
     var presentation: ActivityPresentation { .towel(snapshot) }
 

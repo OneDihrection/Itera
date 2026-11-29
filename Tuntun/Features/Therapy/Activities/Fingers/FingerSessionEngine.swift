@@ -89,6 +89,14 @@ struct FingerSessionEngine {
         activity.observe(evidence, now: now)
     }
 
+    /// A display-only frame while narration holds scoring back; never credits anything.
+    mutating func preview(_ evidence: HandEvidence, now: Double) {
+        guard !paused, !finished else {
+            return
+        }
+        activity.preview(evidence, now: now)
+    }
+
     mutating func suspendEvidence(at now: Double) { activity.suspendEvidence(at: now) }
 
     mutating func loseEvidence() { activity.breakEvidence() }

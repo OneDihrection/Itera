@@ -309,6 +309,23 @@ struct FingerActivity {
         narrationFinished = false
     }
 
+    /// Follows the hand while the opening narration holds scoring back, as guided sessions'
+    /// `ActivityEvent.preview` does, so the grip circle opens and closes with the hand from the
+    /// first frame. Nothing is captured or credited: phase, holds and timestamps are untouched.
+    mutating func preview(_ evidence: HandEvidence, now: Double) {
+        guard now - evidence.timestamp >= 0,
+              now - evidence.timestamp <= 0.3,
+              let rawValue = evidence.metric(for: kind, finger: finger),
+              rawValue.isFinite else {
+            return
+        }
+
+        let value = metricFilter.consume(rawValue, at: evidence.timestamp)
+            * (kind == .forearmRotation ? forearmDirection : 1)
+
+        updateGripOpenness(value)
+    }
+
     mutating func observe(_ evidence: HandEvidence, now: Double) {
         guard now - evidence.timestamp >= 0, now - evidence.timestamp <= 0.3,
               evidence.timestamp > (lastTimestamp ?? -.infinity),
