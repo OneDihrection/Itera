@@ -514,23 +514,6 @@ final class DailyPlanViewModel: DailyPlanSessionReporting {
         return FingerScriptGuidance.isScripted(exercise, side: fingerSide(for: exercise))
     }
 
-    /// The scripted intro for this item's side and counts; it names goals only when a
-    /// recording states them truthfully.
-    func fingerIntroductionLines(itemID: String) -> [NarrationLine] {
-        guard let exercise = fingerExercise(itemID: itemID) else {
-            return []
-        }
-
-        let side = fingerSide(for: exercise)
-        let routine = fingerRoutine(for: exercise)
-        if let script = FingerScriptGuidance.script(for: exercise, side: side) {
-            return FingerScriptGuidance.introduction(script, sets: routine.sets, repetitions: routine.repetitions)
-        }
-
-        return OppositionGuidance.introductionKeys(for: side, routine: routine)
-            .map { NarrationLine(key: $0) }
-    }
-
     private func fingerExercise(itemID: String) -> FingerExercise? {
         guard let item = items.first(where: { $0.id == itemID }),
               case .finger(let exercise) = item.exercise else {
@@ -569,20 +552,6 @@ final class DailyPlanViewModel: DailyPlanSessionReporting {
         guidedScriptActivity(itemID: itemID) != nil
     }
 
-    /// The scripted intro for this item's side and counts.
-    func guidedIntroductionLines(itemID: String) -> [NarrationLine] {
-        guard let activity = guidedScriptActivity(itemID: itemID) else {
-            return []
-        }
-
-        return GuidedScriptGuidance.introduction(
-            activity.kind,
-            side: activity.side,
-            sets: activity.sets,
-            repetitions: activity.goal
-        )
-    }
-
     private func guidedScriptActivity(itemID: String) -> SessionActivity? {
         guard AppLanguage.selected == .indonesian,
               let item = items.first(where: { $0.id == itemID }),
@@ -600,18 +569,6 @@ final class DailyPlanViewModel: DailyPlanSessionReporting {
     /// exercise in an Indonesian plan.
     func usesBalanceScript(itemID: String) -> Bool {
         balanceScript(itemID: itemID) != nil
-    }
-
-    /// The scripted intro for this item's counts; it names goals only when a recording states
-    /// them truthfully.
-    func balanceIntroductionLines(itemID: String) -> [NarrationLine] {
-        guard let exercise = balanceExercise(itemID: itemID),
-              let script = balanceScript(itemID: itemID) else {
-            return []
-        }
-
-        let settings = balanceSettings(for: exercise)
-        return BalanceScriptGuidance.introduction(script, sets: settings.sets, repetitions: settings.repetitions)
     }
 
     private func balanceScript(itemID: String) -> BalanceScript? {

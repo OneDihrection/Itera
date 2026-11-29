@@ -8,9 +8,9 @@
 import SwiftUI
 
 /// The page before each daily-plan exercise: what it trains, today's sets, repetitions and an
-/// estimate of the minutes, a safety note and the voice commands. It reads its introduction,
-/// then validates readiness and opens the session on its own; there is no Start button and no
-/// back button. Pause, End and Skip sit at the bottom of the page.
+/// estimate of the minutes, a safety note and the voice commands. It reads nothing aloud; a bar
+/// at the bottom counts down before it validates readiness and opens the session on its own.
+/// There is no Start button and no back button. Pause, End and Skip sit under the bar.
 struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
     @State private var viewModel: ViewModel
     @Environment(\.scenePhase) private var scenePhase
@@ -59,7 +59,7 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
                 if phase == .active {
                     viewModel.becameActive()
                 } else {
-                    viewModel.pauseNarration()
+                    viewModel.pauseCountdown()
                 }
             }
     }
@@ -72,7 +72,7 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             focusTitle: "plan.focusTitle",
             focus: Text(LocalizedStringKey("plan.purpose." + viewModel.itemID)),
             message: viewModel.readinessMessageKey.map { Text(LocalizedStringKey($0)) },
-            countdownSeconds: viewModel.countdownSeconds,
+            autoStart: viewModel.autoStart,
             actionTitle: viewModel.actionTitleKey.map { LocalizedStringKey($0) },
             actionDisabled: viewModel.actionDisabled,
             onAction: viewModel.performAction,
@@ -86,15 +86,14 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
         }
     }
 
-    /// Pause, End and Skip, except while the plan's countdown runs; the rest page around that
-    /// intro shows its own.
+    /// Pause, End and Skip, except while readiness opens the session.
     private var flowActions: TMTherapyIntroFlowActions? {
         guard viewModel.showsFlowActions else {
             return nil
         }
 
         return TMTherapyIntroFlowActions(
-            paused: viewModel.narrationPaused,
+            paused: viewModel.countdownPaused,
             pause: viewModel.togglePause,
             stop: viewModel.exit,
             skip: viewModel.skip
@@ -184,7 +183,7 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
         return Text(one)
     }
 
-    /// Safety first, then how to pause and resume by voice.
+    /// Safety first (sit to stand adds its chair), then how to pause and resume by voice.
     @ViewBuilder
     private var notes: some View {
         TMTherapyInfoCard(
@@ -192,6 +191,14 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             title: Text("plan.intro.safety.title"),
             message: Text("plan.intro.safety.message")
         )
+
+        if viewModel.row?.item.exercise == .balance(.sitToStand) {
+            TMTherapyInfoCard(
+                symbol: "chair.fill",
+                title: Text("plan.intro.chair.title"),
+                message: Text("plan.intro.chair.message")
+            )
+        }
 
         TMTherapyInfoCard(
             symbol: "mic.fill",
@@ -212,18 +219,21 @@ private final class MockDailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol
     let counts = (sets: 3, repetitions: 8)
     let estimatedMinutes = 5...8
     let demonstration: DailyPlanIntroDemonstration? = .movement(.armRaise, mirrored: false)
-    let countdownSeconds: Int? = nil
+    let autoStart: TMTherapyAutoStartProgress? = TMTherapyAutoStartProgress(
+        fraction: 0.4,
+        remainingSeconds: 5
+    )
     let isAfterRest = false
     let actionTitleKey: String? = nil
     let actionDisabled = false
     let isPreparingSession = false
     let readinessMessageKey: String? = nil
     let showsFlowActions = true
-    let narrationPaused = false
+    let countdownPaused = false
 
     func appear() {}
     func disappear() {}
-    func pauseNarration() {}
+    func pauseCountdown() {}
     func togglePause() {}
     func becameActive() {}
     func performAction() {}

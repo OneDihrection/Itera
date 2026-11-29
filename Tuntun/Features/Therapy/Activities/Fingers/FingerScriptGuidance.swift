@@ -32,10 +32,6 @@ struct FingerScriptRepetition {
 /// One exercise's 2026-11-23 left-hand script, as recorded (see
 /// Documentation/LeftScriptsNarration.md for the source of every line).
 struct FingerScript {
-    /// "Selanjutnya kita akan latihan …" and "Latihan ini membantu melatih …".
-    let introduction: [String]
-    /// "Sebelumnya, kita akan menyesuaikan posisi …", in the exercise's own wording.
-    let introCalibration: String
     /// The calibration start pose per calibrated finger (the first one opens the calibration).
     let calibrationStarts: [String]
     /// The calibration target per calibrated finger.
@@ -93,22 +89,6 @@ enum FingerScriptGuidance {
     /// seconds and a 5 s countdown before later sets.
     static func isScripted(_ kind: FingerExercise, side: HandSide) -> Bool {
         OppositionGuidance.applies(to: kind) || script(for: kind, side: side) != nil
-    }
-
-    // MARK: - Intro
-
-    /// The plan intro: title and purpose, the goals when a recording states them, then the
-    /// calibration, safety and voice-command notes.
-    static func introduction(_ script: FingerScript, sets: Int, repetitions: Int) -> [NarrationLine] {
-        var lines = script.introduction.map { NarrationLine(key: $0) }
-
-        if ScriptedRepetitions.hasRecordedGoals(sets: sets, repetitions: repetitions) {
-            lines.append(NarrationLine(key: "scripted.intro.goalsTwoSets %lld", argument: repetitions))
-        }
-
-        lines += [script.introCalibration, "scripted.intro.safety", "scripted.intro.voice"]
-            .map { NarrationLine(key: $0) }
-        return lines
     }
 
     // MARK: - Session
@@ -254,8 +234,6 @@ enum FingerScriptGuidance {
     private static let fullFist: FingerScript = {
         let p = "fullFist.left."
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: "scripted.intro.calibration",
             calibrationStarts: [p + "prep.start"],
             calibrationTargets: [p + "prep.target"],
             calibrationEnding: [p + "prep.return", "scripted.calibration.complete"],
@@ -279,8 +257,6 @@ enum FingerScriptGuidance {
     private static let hookFist: FingerScript = {
         let p = "hookFist.left."
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: "scripted.intro.calibration",
             calibrationStarts: [p + "prep.start"],
             calibrationTargets: [p + "prep.target"],
             calibrationEnding: [p + "prep.return", "scripted.calibration.complete"],
@@ -304,8 +280,6 @@ enum FingerScriptGuidance {
     private static let spreading: FingerScript = {
         let p = "spreading.left."
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: "scripted.intro.calibration",
             calibrationStarts: [p + "prep.start"],
             calibrationTargets: [p + "prep.target"],
             calibrationEnding: [p + "prep.return", "scripted.calibration.complete"],
@@ -351,8 +325,6 @@ enum FingerScriptGuidance {
         let fifth = FingerScriptRepetition(lead: [p + "firstSet.rep.5.start"], targets: fifthTargets, returns: back)
 
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: "scripted.intro.calibration",
             calibrationStarts: [p + "prep.start"] + (0..<3).map { p + "prep.return.\($0)" },
             calibrationTargets: fingers.map { p + "prep.target.\($0)" },
             calibrationEnding: [p + "prep.return.3", p + "prep.end", "scripted.calibration.complete"],
@@ -386,8 +358,6 @@ enum FingerScriptGuidance {
         }
 
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: "opposition.left.intro.calibration",
             calibrationStarts: [p + "prep.start"],
             calibrationTargets: [p + "prep.target"],
             calibrationEnding: [p + "prep.return", "scripted.left.calibration.prepared"],
@@ -426,8 +396,6 @@ enum FingerScriptGuidance {
         let secondOpens = [p + "rep.2.open.0", p + "rep.2.open.1", p + "rep.1.open.1", p + "short.open"]
 
         return FingerScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introCalibration: p + "intro.calibration",
             calibrationStarts: [p + "prep.start", p + "calibration.open", p + "calibration.open", p + "rep.1.open.1"],
             calibrationTargets: (0..<4).map { p + "prep.touch.\($0)" },
             calibrationEnding: [p + "prep.openPalm", "scripted.left.calibration.prepared"],

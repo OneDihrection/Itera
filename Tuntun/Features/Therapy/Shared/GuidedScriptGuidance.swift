@@ -33,25 +33,7 @@ enum GuidedScriptGuidance {
         kind != .armRaise || ArmRaiseGuidance.usesRevisedScript(side)
     }
 
-    // MARK: - Intro and opening
-
-    static func introduction(_ kind: TherapyKind, side: TherapySide, sets: Int, repetitions: Int) -> [NarrationLine] {
-        let notes: (title: [String], calibration: String)
-        switch kind {
-        case .elbowBend:
-            notes = (["elbowBend.left.intro.title", "elbowBend.left.intro.purpose"], "opposition.left.intro.calibration")
-        case .directionalReach:
-            notes = (["directionalReach.left.intro.title", "directionalReach.left.intro.purpose"], "directionalReach.left.intro.calibration")
-        default:
-            return ArmRaiseGuidance.introduction(for: side, sets: sets, repetitions: repetitions)
-        }
-
-        var lines = notes.title.map { NarrationLine(key: $0) }
-        if ScriptedRepetitions.hasRecordedGoals(sets: sets, repetitions: repetitions) {
-            lines.append(NarrationLine(key: "scripted.intro.goalsTwoSets %lld", argument: repetitions))
-        }
-        return lines + [notes.calibration, "scripted.intro.safety", "scripted.intro.voice"].map { NarrationLine(key: $0) }
-    }
+    // MARK: - Opening
 
     /// Phase 1: posture and what the camera must see.
     static func setupLines(_ kind: TherapyKind, side: TherapySide) -> [NarrationLine] {

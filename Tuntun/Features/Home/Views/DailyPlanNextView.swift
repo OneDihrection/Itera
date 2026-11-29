@@ -8,7 +8,8 @@
 import Combine
 import SwiftUI
 
-/// The rest and countdown between exercises, or the page after the last exercise.
+/// The rest between exercises, leading into the next exercise's intro, or the page after the
+/// last exercise.
 struct TMDailyPlanNextView<
     ViewModel: DailyPlanNextViewModelProtocol,
     Builder: DailyPlanNextContentBuildable
@@ -22,7 +23,8 @@ struct TMDailyPlanNextView<
     private enum Stage: Equatable {
         case opening, restInvitation, instructions, posture, firstBreathCount, breathing
         case closing, nextExercise, exerciseName
-        case countdownIntro, countdown
+        /// The next exercise's intro, which counts down and opens the session itself.
+        case nextIntro
     }
 
     @State private var stage = Stage.opening
@@ -36,19 +38,8 @@ struct TMDailyPlanNextView<
     /// Counts skips; each one restarts the transition loop from the stage it jumped to.
     @State private var skips = 0
 
-    private static var countdownDuration: Double { 10.0 }
-
     private var showingNextIntro: Bool {
-        stage == .countdownIntro || stage == .countdown
-    }
-
-    private var usesNextScript: Bool {
-        viewModel.usesNextScript
-    }
-
-    private var countdownSeconds: Int {
-        let countdownElapsed = stage == .countdown ? elapsed : 0
-        return max(1, Int(ceil(Self.countdownDuration - countdownElapsed)))
+        stage == .nextIntro
     }
 
     private func breath(at elapsed: Double) -> LongRestBreath {
@@ -82,12 +73,8 @@ struct TMDailyPlanNextView<
             if showingNextIntro {
                 builder.buildDailyPlanIntro(
                     itemID: itemID,
-                    countdownSeconds: usesNextScript ? nil : countdownSeconds,
-                    automatic: usesNextScript
+                    automatic: true
                 )
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        countdownActions
-                    }
                     .environment(\.colorScheme, .light)
                     .transition(.opacity)
             } else {
@@ -146,9 +133,9 @@ struct TMDailyPlanNextView<
 
         var startedAt = ProcessInfo.processInfo.systemUptime - elapsed
         var lastCueID: String?
-        var lastSpokenSecond: Int?
         while !Task.isCancelled, !paused, scenePhase == .active {
-            if stage == .countdownIntro, usesNextScript {
+            // The intro owns its countdown, Pause, End and Skip from here.
+            if stage == .nextIntro {
                 return
             }
             let now = ProcessInfo.processInfo.systemUptime
@@ -162,31 +149,17 @@ struct TMDailyPlanNextView<
                 elapsed = proposedElapsed
             }
 
-            if stage == .countdown, elapsed >= Self.countdownDuration {
-                viewModel.cancelSpeech()
-                viewModel.launchAfterRest()
-                return
-            }
-
-            if stage == .countdown {
-                let seconds = countdownSeconds
-                if seconds != lastSpokenSecond {
-                    viewModel.playCountdown(seconds)
-                    lastSpokenSecond = seconds
-                }
-            } else {
-                let breath = stage == .breathing ? breath(at: elapsed) : nil
-                let line = restLine(breath: breath)
-                let cue = text(for: line)
-                let cueID = breath.map { "\($0.number)-\($0.phase)-\(cue)" } ?? cue
-                if lastCueID != cueID {
-                    speak(line, breath: breath)
-                    lastCueID = cueID
-                }
+            let breath = stage == .breathing ? breath(at: elapsed) : nil
+            let line = restLine(breath: breath)
+            let cue = text(for: line)
+            let cueID = breath.map { "\($0.number)-\($0.phase)-\(cue)" } ?? cue
+            if lastCueID != cueID {
+                speak(line, breath: breath)
+                lastCueID = cueID
             }
 
             if let next = nextStage {
-                if next == .countdownIntro {
+                if next == .nextIntro {
                     viewModel.stopMusic()
                 }
                 stage = next
@@ -221,9 +194,8 @@ struct TMDailyPlanNextView<
         case .firstBreathCount: return .breathing
         case .closing: return .nextExercise
         case .nextExercise: return .exerciseName
-        case .exerciseName: return .countdownIntro
-        case .countdownIntro: return .countdown
-        case .breathing, .countdown: return nil
+        case .exerciseName: return .nextIntro
+        case .breathing, .nextIntro: return nil
         }
     }
 
@@ -261,8 +233,8 @@ struct TMDailyPlanNextView<
             return NarrationLine(key: "rest.long.nextExercise")
         case .exerciseName:
             return viewModel.nextSessionTitleKey.map { NarrationLine(key: $0) }
-        case .countdownIntro, .countdown:
-            return NarrationLine(key: "calibration.countdown")
+        case .nextIntro:
+            return nil
         case .breathing:
             guard let breath else {
                 return nil
@@ -390,40 +362,16 @@ struct TMDailyPlanNextView<
 
     // MARK: - Skip
 
-    /// Pause, End and Skip under the next intro's countdown. The countdown is timed here, so this
-    /// page owns them; a scripted next intro reads its brief and shows its own.
-    @ViewBuilder
-    private var countdownActions: some View {
-        if !usesNextScript {
-            TMTherapyFlowActions(
-                paused: paused,
-                pause: { paused.toggle() },
-                stop: stop,
-                skip: skipCountdown
-            )
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity)
-            .background(TherapyPalette.progressCanvas)
-        }
-    }
-
     /// Leaves the breathing for the next exercise's intro, as the loop does after `.exerciseName`:
-    /// music and the current line stop, and a fresh loop times the intro from zero.
+    /// music and the current line stop, and the intro times its own countdown.
     private func skipRest() {
         viewModel.stopMusic()
         viewModel.cancelSpeech()
         narrationID = nil
         narrationFinished = false
-        stage = .countdownIntro
+        stage = .nextIntro
         elapsed = 0
         skips += 1
-    }
-
-    /// Ends the after-rest countdown and opens the session, exactly as the countdown's end does.
-    /// The plan clears its resting flag, so a late loop iteration cannot launch it again.
-    private func skipCountdown() {
-        viewModel.cancelSpeech()
-        viewModel.launchAfterRest()
     }
 
     private func stop() {
@@ -475,7 +423,6 @@ struct TMDailyPlanNextView<
 private final class MockDailyPlanNextViewModel: DailyPlanNextViewModelProtocol {
     let nextSessionItemID: String? = nil
     let nextSessionTitleKey: String? = nil
-    let usesNextScript = false
     let usesScriptedLongRest = false
     let longRestNarrationPrefix: String? = nil
     let longRestBreaths = 6
@@ -486,7 +433,6 @@ private final class MockDailyPlanNextViewModel: DailyPlanNextViewModelProtocol {
     func pauseMusic() {}
     func stopMusic() {}
     func cancelSpeech() {}
-    func playCountdown(_ seconds: Int) {}
     func speak(id: UUID, key: String, argument: Int?) {}
     func launchAfterRest() {}
     func end() {}
@@ -496,7 +442,6 @@ private final class MockDailyPlanNextViewModel: DailyPlanNextViewModelProtocol {
 private struct MockNextBuilder: DailyPlanNextContentBuildable {
     @ViewBuilder func buildDailyPlanIntro(
         itemID: String,
-        countdownSeconds: Int?,
         automatic: Bool
     ) -> some View {
         Text(verbatim: "Intro \(itemID)")

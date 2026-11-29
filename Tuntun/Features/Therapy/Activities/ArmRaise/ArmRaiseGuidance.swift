@@ -22,26 +22,6 @@ enum ArmRaiseGuidance {
         side == .left
     }
 
-    /// The intro names its goals only when a recording states them truthfully; otherwise the
-    /// screen shows them.
-    static func introduction(for side: TherapySide, sets: Int, repetitions: Int) -> [NarrationLine] {
-        let prefix = prefix(for: side)
-        guard usesRevisedScript(side) else {
-            guard ScriptedRepetitions.matchesRecording(sets: sets, repetitions: repetitions) else {
-                return [NarrationLine(key: prefix + "intro.focus")]
-            }
-            return [NarrationLine(key: prefix + "intro.focus"), NarrationLine(key: prefix + "intro.goals")]
-        }
-
-        var lines = [prefix + "intro.title", prefix + "intro.purpose"].map { NarrationLine(key: $0) }
-        if ScriptedRepetitions.hasRecordedGoals(sets: sets, repetitions: repetitions) {
-            lines.append(NarrationLine(key: "scripted.intro.goalsTwoSets %lld", argument: repetitions))
-        }
-        lines += [prefix + "intro.calibration", "scripted.intro.safety", "scripted.intro.voice"]
-            .map { NarrationLine(key: $0) }
-        return lines
-    }
-
     // MARK: - Setup and calibration
 
     /// Phase 1: how to sit or stand and what the camera must see.

@@ -17,11 +17,6 @@ enum ScriptedRepetitions {
     static let recordedSets = 2
     static let recordedRepetitions = 5
 
-    /// Whether sentences naming the goals or totals ("dua set… lima repetisi") are true.
-    static func matchesRecording(sets: Int, repetitions: Int) -> Bool {
-        sets == recordedSets && repetitions == recordedRepetitions
-    }
-
     /// The recorded repetition whose instructions guide `repetition` of `goal`.
     ///
     /// The first repetition keeps its opening wording and the last its "satu repetisi lagi";
@@ -64,10 +59,5 @@ enum ScriptedRepetitions {
         }
 
         return 2
-    }
-
-    /// Whether "dua set, dengan … kali di setiap setnya" can be said with a recorded number.
-    static func hasRecordedGoals(sets: Int, repetitions: Int) -> Bool {
-        sets == 2 && recordedGoals.contains(repetitions)
     }
 }

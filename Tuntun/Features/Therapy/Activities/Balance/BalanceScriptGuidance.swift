@@ -18,10 +18,6 @@ struct BalanceScriptRepetition {
 
 /// One Balancing exercise's 2026-11-23 script (see Documentation/LeftScriptsNarration.md).
 struct BalanceScript {
-    /// "Selanjutnya kita akan latihan …" and "Latihan ini membantu melatih …".
-    let introduction: [String]
-    /// Sit to stand's chair and camera notes, after the safety note.
-    var introNotes: [String] = []
     /// Phase 1: how to sit or stand and what the camera must see.
     let setup: [String]
     /// Once the body is in view: the confirmation and phase 2's opening.
@@ -83,19 +79,7 @@ enum BalanceScriptGuidance {
         }
     }
 
-    // MARK: - Intro and setup
-
-    static func introduction(_ script: BalanceScript, sets: Int, repetitions: Int) -> [NarrationLine] {
-        var keys = script.introduction
-        var lines = keys.map { NarrationLine(key: $0) }
-
-        if ScriptedRepetitions.hasRecordedGoals(sets: sets, repetitions: repetitions) {
-            lines.append(NarrationLine(key: "scripted.intro.goalsTwoSets %lld", argument: repetitions))
-        }
-
-        keys = ["opposition.left.intro.calibration", "scripted.intro.safety"] + script.introNotes + ["scripted.intro.voice"]
-        return lines + keys.map { NarrationLine(key: $0) }
-    }
+    // MARK: - Setup
 
     static func bodyVisible(_ frame: TrackingObservation, script: BalanceScript) -> Bool {
         script.visibleJoints.contains { group in
@@ -218,8 +202,6 @@ enum BalanceScriptGuidance {
         let third = BalanceScriptRepetition(target: p + "firstSet.rep.3.target", back: p + "firstSet.rep.3.return")
 
         return BalanceScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
-            introNotes: [p + "intro.chair", p + "intro.camera"],
             setup: [p + "prep.sit", p + "prep.visible", p + "prep.hands"],
             detected: [bodyDetected, p + "prep.intro"],
             notVisible: p + "prep.visible",
@@ -251,7 +233,6 @@ enum BalanceScriptGuidance {
     private static let shoulderFlexion: BalanceScript = {
         let p = "shoulderFlexion.left."
         return BalanceScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
             setup: [seatedOrStanding, p + "prep.upright", "scripted.body.armsDown"],
             detected: [bodyDetected, leftCalibrationIntro],
             notVisible: p + "prep.notVisible",
@@ -279,7 +260,6 @@ enum BalanceScriptGuidance {
     private static let crossMidline: BalanceScript = {
         let p = "crossMidline.left."
         return BalanceScript(
-            introduction: [p + "intro.title", p + "intro.purpose"],
             setup: [seatedOrStanding, p + "prep.upright", "scripted.body.armsDown"],
             detected: [bodyDetected, leftCalibrationIntro],
             notVisible: "armRaise.left.prep.notVisible",
@@ -312,7 +292,6 @@ enum BalanceScriptGuidance {
         }
 
         return BalanceScript(
-            introduction: [k + "intro.title", k + "intro.purpose"],
             setup: [seatedOrStanding, q + "prep.upright", "scripted.body.armsDown"],
             detected: [bodyDetected, leftCalibrationIntro, q + "prep.otherArm"],
             notVisible: q + "prep.notVisible",

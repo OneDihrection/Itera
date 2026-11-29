@@ -19,19 +19,6 @@ enum OppositionGuidance {
         kind == .opposition
     }
 
-    /// The intro names its goals ("dua set… lima repetisi") only for the recorded prescription;
-    /// otherwise the screen shows them.
-    static func introductionKeys(for side: HandSide, routine: FingerRoutine) -> [String] {
-        var keys = ["intro.title", "intro.focus"]
-        if ScriptedRepetitions.matchesRecording(sets: routine.sets, repetitions: routine.repetitions) {
-            keys.append("intro.goals")
-        }
-        if side == .left {
-            keys.append("intro.voice")
-        }
-        return keys.map { prefix(for: side) + $0 }
-    }
-
     /// The recorded lines for the current moment, in speaking order, with full catalog keys.
     /// A count no recording states truthfully is a Marizka number line.
     static func movementLines(for activity: FingerActivity, side: HandSide) -> [NarrationLine] {

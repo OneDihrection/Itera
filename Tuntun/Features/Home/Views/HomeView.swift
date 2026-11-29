@@ -58,7 +58,6 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
         case .planIntro(let itemID):
             builder.buildDailyPlanIntro(
                 itemID: itemID,
-                countdownSeconds: nil,
                 automatic: false
             )
         }
@@ -615,7 +614,6 @@ private struct MockHomeBuilder: HomeContentBuildable {
 
     @ViewBuilder func buildDailyPlanIntro(
         itemID: String,
-        countdownSeconds: Int?,
         automatic: Bool
     ) -> some View {
         Text(verbatim: "Intro \(itemID)")

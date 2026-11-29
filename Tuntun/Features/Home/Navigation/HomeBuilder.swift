@@ -38,12 +38,10 @@ protocol PlanCoverBuildable {
 protocol DailyPlanNextContentBuildable {
     associatedtype DailyPlanIntroScreen: View
 
-    /// - Parameters:
-    ///   - countdownSeconds: shown in place of Start when the plan opens this intro after a rest.
-    ///   - automatic: the intro was opened by the plan, so its reading leads into the session.
+    /// - Parameter automatic: the plan opened this intro after a rest, so its countdown leads
+    ///   straight into the session.
     @ViewBuilder @MainActor func buildDailyPlanIntro(
         itemID: String,
-        countdownSeconds: Int?,
         automatic: Bool
     ) -> DailyPlanIntroScreen
 }
@@ -86,12 +84,10 @@ final class HomeBuilder: HomeContentBuildable {
 
     @ViewBuilder func buildDailyPlanIntro(
         itemID: String,
-        countdownSeconds: Int?,
         automatic: Bool
     ) -> some View {
         let viewModel: some DailyPlanIntroViewModelProtocol = DailyPlanIntroViewModel(
             itemID: itemID,
-            countdownSeconds: countdownSeconds,
             automatic: automatic,
             plan: dependency.dailyPlan,
             audioService: dependency.audioService,
@@ -99,8 +95,7 @@ final class HomeBuilder: HomeContentBuildable {
                 permissionService: dependency.permissionService,
                 audioService: dependency.audioService,
                 historyRecoveryService: dependency.historyRecoveryService
-            ),
-            narration: DailyPlanIntroNarration()
+            )
         )
 
         TMDailyPlanIntroView(viewModel: viewModel)

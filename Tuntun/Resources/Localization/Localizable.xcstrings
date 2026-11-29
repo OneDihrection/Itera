@@ -14518,6 +14518,57 @@
         }
       }
     },
+    "plan.intro.autoStart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise starts automatically"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan dimulai otomatis"
+          }
+        }
+      }
+    },
+    "plan.intro.chair.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a sturdy chair that won’t slide, not a sofa or soft seat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan kursi yang kokoh dan tidak bergeser, bukan sofa atau kursi empuk."
+          }
+        }
+      }
+    },
+    "plan.intro.chair.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sturdy chair"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursi yang kokoh"
+          }
+        }
+      }
+    },
     "plan.intro.minutesUnit" : {
       "extractionState" : "manual",
       "localizations" : {

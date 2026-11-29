@@ -14,8 +14,6 @@ protocol DailyPlanNextViewModelProtocol: AnyObject, Observable {
     /// The next exercise after the rest; nil once today's plan is done.
     var nextSessionItemID: String? { get }
     var nextSessionTitleKey: String? { get }
-    /// The next item reads its own scripted introduction instead of a countdown.
-    var usesNextScript: Bool { get }
     var usesScriptedLongRest: Bool { get }
     /// Key prefix of the recorded long-rest lines for the scripted side, if any.
     var longRestNarrationPrefix: String? { get }
@@ -28,13 +26,12 @@ protocol DailyPlanNextViewModelProtocol: AnyObject, Observable {
     func pauseMusic()
     func stopMusic()
     func cancelSpeech()
-    func playCountdown(_ seconds: Int)
     func speak(id: UUID, key: String, argument: Int?)
     func launchAfterRest()
     func end()
 }
 
-/// The rest and countdown between daily-plan exercises, or the page after the last one. The
+/// The rest between daily-plan exercises, or the page after the last one. The
 /// page owns its breathing stages; this model owns the plan and the shared audio it drives.
 @MainActor
 @Observable
@@ -55,17 +52,6 @@ final class DailyPlanNextViewModel: DailyPlanNextViewModelProtocol {
 
     var nextSessionTitleKey: String? {
         plan.nextSessionTitleKey
-    }
-
-    var usesNextScript: Bool {
-        guard let itemID = plan.nextSessionItemID else {
-            return false
-        }
-
-        return plan.usesFingerScript(itemID: itemID)
-            || plan.usesArmRaiseScript(itemID: itemID)
-            || plan.usesBalanceScript(itemID: itemID)
-            || plan.usesGuidedScript(itemID: itemID)
     }
 
     var usesScriptedLongRest: Bool {
@@ -104,10 +90,6 @@ final class DailyPlanNextViewModel: DailyPlanNextViewModelProtocol {
 
     func cancelSpeech() {
         audioService.cancelSpeech()
-    }
-
-    func playCountdown(_ seconds: Int) {
-        audioService.play(id: UUID(), cue: .countdown(seconds))
     }
 
     func speak(id: UUID, key: String, argument: Int?) {

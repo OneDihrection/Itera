@@ -159,6 +159,50 @@ struct TMTherapyFlowActions: View {
     }
 }
 
+/// How far a page that opens the next step by itself has counted down.
+struct TMTherapyAutoStartProgress: Equatable {
+    /// 0 when the countdown starts, 1 when it ends.
+    let fraction: Double
+    let remainingSeconds: Int
+}
+
+/// A thin bar that fills while a page counts down to opening the next step by itself, such as
+/// the plan intro before its session. It shows the supplied progress only; the caller owns the
+/// timer. Each update eases linearly so a caller ticking a few times a second still fills
+/// smoothly; under Reduce Motion it jumps to each value.
+struct TMTherapyAutoStartBar: View {
+    let progress: TMTherapyAutoStartProgress
+    /// The caller's update interval, so each step's ease ends as the next value arrives.
+    var updateInterval: Double = 0.1
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { proxy in
+            Capsule()
+                .fill(TherapyPalette.progressSoftBar)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(TherapyPalette.progressBar)
+                        .frame(width: proxy.size.width * clampedFraction)
+                }
+                .animation(
+                    reduceMotion ? nil : .linear(duration: updateInterval),
+                    value: clampedFraction
+                )
+        }
+        .frame(height: 8)
+        .accessibilityElement()
+        .accessibilityLabel("plan.intro.autoStart")
+        .accessibilityValue(Text(progress.remainingSeconds, format: .number))
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private var clampedFraction: Double {
+        min(max(progress.fraction, 0), 1)
+    }
+}
+
 /// Full-screen rest waves. The caller supplies the breathing cue and animation progress.
 ///
 /// The page shows the centred cue and a comfort line over the waves, with underlined Pause (or

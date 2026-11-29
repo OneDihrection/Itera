@@ -5,6 +5,7 @@
 //  Created by dimaswisodewo on 16/11/2026.
 //
 
+import Combine
 import Foundation
 import Observation
 
@@ -25,8 +26,9 @@ protocol DailyPlanIntroViewModelProtocol: AnyObject, Observable {
     /// About how long the exercise takes, in whole minutes (`DailyPlanDuration`).
     var estimatedMinutes: ClosedRange<Int> { get }
     var demonstration: DailyPlanIntroDemonstration? { get }
-    /// Shown when the plan opens this intro after a rest.
-    var countdownSeconds: Int? { get }
+    /// The countdown to the session opening by itself; nil once it has run out or while
+    /// readiness opens the session.
+    var autoStart: TMTherapyAutoStartProgress? { get }
     /// Opened by the plan inside its full-screen cover after a rest, rather than pushed on
     /// Beranda's stack, so it brings its own navigation bar.
     var isAfterRest: Bool { get }
@@ -39,64 +41,70 @@ protocol DailyPlanIntroViewModelProtocol: AnyObject, Observable {
     var isPreparingSession: Bool { get }
     /// Set only when something blocks the start, such as a missing permission.
     var readinessMessageKey: String? { get }
-    /// Pause, End and Skip are shown, except while the plan's countdown runs (the rest page
-    /// around it owns those) and while readiness opens the session.
+    /// Pause, End and Skip are shown, except while readiness opens the session.
     var showsFlowActions: Bool { get }
-    /// The introduction's reading is paused by Pause or by leaving the app.
-    var narrationPaused: Bool { get }
+    /// The countdown is paused by Pause, by voice "stop" or by leaving the app.
+    var countdownPaused: Bool { get }
 
     func appear()
     func disappear()
-    func pauseNarration()
-    /// Pause on the page: pauses the reading, or resumes it.
+    func pauseCountdown()
+    /// Pause on the page: pauses the countdown, or resumes it.
     func togglePause()
-    /// The app is active again: resume a paused intro, or open the session if readiness was
-    /// what held it back and is now satisfied (for example after Settings).
+    /// The app is active again: resume a paused countdown, or open the session if readiness
+    /// was what held it back and is now satisfied (for example after Settings).
     func becameActive()
     func performAction()
-    /// End on the page: stops the reading and ends today's plan.
+    /// End on the page: stops the countdown and ends today's plan.
     func exit()
-    /// Skip on the page: stops the reading and opens the session at once.
+    /// Skip on the page: stops the countdown and opens the session at once.
     func skip()
 }
 
-/// The page before each daily-plan exercise. Every intro opened from Beranda reads its
-/// introduction first (the scripted brief, or the exercise's purpose), then validates readiness
-/// and opens the session on its own; there is no Start button (2026-11-23). Pause, End and Skip
-/// stay at the bottom of the page (2026-11-24); a bar control appears only when a permission or
-/// voice check blocks the session.
+/// The page before each daily-plan exercise. It reads nothing aloud: the page shows what the
+/// exercise trains, its targets and the safety and voice notes, and a bar counts down
+/// `autoStartSeconds` before it validates readiness and opens the session on its own; there is
+/// no Start button (2026-11-29, replacing the narrated brief). Pause, End and Skip stay at the
+/// bottom of the page; a bar control appears only when a permission or voice check blocks the
+/// session.
 @MainActor
 @Observable
 final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
+    /// How long the intro waits before opening the session by itself.
+    static let autoStartSeconds = 8.0
+    /// How often the countdown updates its bar.
+    private static let tick = Duration.milliseconds(100)
+
     let itemID: String
     private(set) var starting = false
+    private(set) var countdownPaused = false
+    /// Seconds counted so far; kept across a pause so the countdown resumes where it stopped.
+    private var elapsed = 0.0
+    /// The countdown ran out or was skipped; a later readiness pass opens the session.
+    private var countdownFinished = false
 
-    @ObservationIgnored private let presetCountdown: Int?
     @ObservationIgnored private let automatic: Bool
     private let plan: DailyPlanViewModel
     @ObservationIgnored private let audioService: SessionAudioService
     private let readiness: TherapyReadinessViewModel
-    private let narration: DailyPlanIntroNarration
+    @ObservationIgnored private var countdownTask: Task<Void, Never>?
+    @ObservationIgnored private var audioSubscription: AnyCancellable?
 
     /// - Parameters:
-    ///   - countdownSeconds: shown when the plan opens this intro after a rest.
-    ///   - automatic: the intro was opened by the plan, so its reading leads into the session.
+    ///   - automatic: the intro was opened by the plan after a rest, so its countdown leads
+    ///     straight into the session.
     init(
         itemID: String,
-        countdownSeconds: Int?,
         automatic: Bool,
         plan: DailyPlanViewModel,
         audioService: SessionAudioService,
-        readiness: TherapyReadinessViewModel,
-        narration: DailyPlanIntroNarration
+        readiness: TherapyReadinessViewModel
     ) {
         self.itemID = itemID
-        self.presetCountdown = countdownSeconds
         self.automatic = automatic
         self.plan = plan
         self.audioService = audioService
         self.readiness = readiness
-        self.narration = narration
     }
 
     // MARK: - State
@@ -123,24 +131,25 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
         )
     }
 
-    private var usesScript: Bool {
-        usesArmRaiseScript
-            || plan.usesFingerScript(itemID: itemID)
-            || plan.usesBalanceScript(itemID: itemID)
-            || plan.usesGuidedScript(itemID: itemID)
-    }
+    var autoStart: TMTherapyAutoStartProgress? {
+        guard !countdownFinished, !isPreparingSession else {
+            return nil
+        }
 
-    var countdownSeconds: Int? {
-        usesScript ? nil : presetCountdown
+        let remaining = max(0, Self.autoStartSeconds - elapsed)
+
+        return TMTherapyAutoStartProgress(
+            fraction: elapsed / Self.autoStartSeconds,
+            remainingSeconds: Int(remaining.rounded(.up))
+        )
     }
 
     var isAfterRest: Bool {
-        automatic || presetCountdown != nil
+        automatic
     }
 
     var actionTitleKey: String? {
-        guard countdownSeconds == nil,
-              !narration.running,
+        guard countdownFinished,
               !starting,
               readinessMessageKey != nil else {
             return nil
@@ -158,11 +167,7 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
     }
 
     var showsFlowActions: Bool {
-        countdownSeconds == nil && !isPreparingSession
-    }
-
-    var narrationPaused: Bool {
-        narration.paused
+        !isPreparingSession
     }
 
     var readinessMessageKey: String? {
@@ -201,32 +206,41 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
 
     func appear() {
         readiness.refresh()
+        listenForVoiceCommands()
 
-        if narrates {
-            start()
-        }
-    }
-
-    func disappear() {
-        narration.stop()
-    }
-
-    func pauseNarration() {
-        narration.pause()
-    }
-
-    func togglePause() {
-        guard narration.paused else {
-            narration.pause()
+        guard !countdownFinished, !countdownPaused else {
             return
         }
 
-        narration.resume()
+        runCountdown()
+    }
+
+    func disappear() {
+        stopCountdown()
+        audioSubscription = nil
+    }
+
+    func pauseCountdown() {
+        guard !countdownFinished else {
+            return
+        }
+
+        countdownPaused = true
+        stopCountdown()
+    }
+
+    func togglePause() {
+        guard countdownPaused else {
+            pauseCountdown()
+            return
+        }
+
+        resumeCountdown()
     }
 
     func becameActive() {
-        if narration.paused {
-            narration.resume()
+        if countdownPaused {
+            resumeCountdown()
             return
         }
 
@@ -236,132 +250,134 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
 
         readiness.refresh()
 
-        // The intro already finished but readiness held the session back; it can open now.
-        guard narration.finished, readiness.ready else {
+        // The countdown already ran out but readiness held the session back; it can open now.
+        guard countdownFinished, readiness.ready else {
             return
         }
 
-        start()
+        openSession(validating: true)
     }
 
+    /// The readiness action ("Aktifkan izin", "Coba lagi"…) shown after a blocked start.
     func performAction() {
-        start()
-    }
-
-    /// Reads the introduction, or, once it has been read, validates readiness and opens the
-    /// session. While the reading is paused it resumes instead; while it runs it is skipped.
-    private func start() {
-        if narration.paused {
-            narration.resume()
-            return
-        }
-
-        if narration.running {
-            skipNarration()
-            return
-        }
-
-        guard !starting else {
-            return
-        }
-
-        starting = true
-        Task {
-            if narrates, !narration.finished {
-                await narration.start(
-                    readiness: readiness,
-                    plan: plan,
-                    audioService: audioService,
-                    itemID: itemID,
-                    automatic: automatic,
-                    lines: introductionLines
-                )
-            } else {
-                await plan.startCurrent(readiness: readiness)
-            }
-
-            starting = false
-        }
+        openSession(validating: true)
     }
 
     func skip() {
-        skipNarration()
+        finishCountdown()
     }
 
     /// Ends today's plan from either intro: `plan.end()` dismisses the cover and clears
-    /// Beranda's stack, so a pushed intro leaves too; `disappear()` would also stop the reading.
+    /// Beranda's stack, so a pushed intro leaves too.
     func exit() {
-        narration.stop()
+        stopCountdown()
 
-        if presetCountdown != nil {
+        if automatic {
+            // The long rest's last line may still be playing under the intro.
             audioService.cancelSpeech()
         }
 
         plan.end()
     }
 
-    // MARK: - Helpers
+    // MARK: - Countdown
 
-    /// Stops the introduction where it is and opens the session the way its end would.
-    /// Stopping clears the narration's completion, so the session never opens twice.
-    private func skipNarration() {
-        narration.stop()
+    private func runCountdown() {
+        stopCountdown()
 
+        let startedAt = ProcessInfo.processInfo.systemUptime - elapsed
+        countdownTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else {
+                    return
+                }
+
+                self.elapsed = min(
+                    Self.autoStartSeconds,
+                    ProcessInfo.processInfo.systemUptime - startedAt
+                )
+
+                if self.elapsed >= Self.autoStartSeconds {
+                    self.finishCountdown()
+                    return
+                }
+
+                do {
+                    try await Task.sleep(for: Self.tick)
+                } catch {
+                    return
+                }
+            }
+        }
+    }
+
+    private func resumeCountdown() {
+        countdownPaused = false
+
+        guard !countdownFinished else {
+            return
+        }
+
+        runCountdown()
+    }
+
+    private func stopCountdown() {
+        countdownTask?.cancel()
+        countdownTask = nil
+    }
+
+    /// The countdown ran out or was skipped: open the session the way the plan expects.
+    private func finishCountdown() {
+        stopCountdown()
+        elapsed = Self.autoStartSeconds
+        countdownPaused = false
+        countdownFinished = true
+        openSession(validating: !automatic)
+    }
+
+    /// After a rest the plan launches the next session itself, which validates readiness on
+    /// entry; an intro opened from Beranda validates readiness first, so a blocked start can
+    /// show its message and action here.
+    private func openSession(validating: Bool) {
         guard !starting else {
             return
         }
 
         starting = true
         Task {
-            if automatic {
-                plan.launchAfterRest()
-            } else {
+            if validating {
                 await plan.startCurrent(readiness: readiness)
+            } else {
+                audioService.cancelSpeech()
+                plan.launchAfterRest()
             }
 
             starting = false
         }
     }
 
-    /// The after-rest intro of an unscripted exercise shows the plan's countdown instead, so
-    /// speech never races it.
-    private var narrates: Bool {
-        usesScript || presetCountdown == nil
+    /// Voice "stop" and "go" pause and resume the countdown, and an audio interruption pauses it,
+    /// as they did the narrated intro.
+    private func listenForVoiceCommands() {
+        audioSubscription = audioService.events.sink { [weak self] event in
+            guard let self else {
+                return
+            }
+
+            switch event {
+            case .interrupted, .command(.pause):
+                self.pauseCountdown()
+            case .command(.resume):
+                if self.countdownPaused {
+                    self.resumeCountdown()
+                }
+            default:
+                break
+            }
+        }
     }
 
-    private var introductionLines: [NarrationLine] {
-        guard usesScript else {
-            return [NarrationLine(key: "plan.purpose." + itemID)]
-        }
-
-        return scriptIntroduction
-    }
-
-    private var usesArmRaiseScript: Bool {
-        plan.usesArmRaiseScript(itemID: itemID)
-    }
-
-    /// The scripted intro for this item's side and counts.
-    private var scriptIntroduction: [NarrationLine] {
-        if plan.usesBalanceScript(itemID: itemID) {
-            return plan.balanceIntroductionLines(itemID: itemID)
-        }
-
-        if plan.usesGuidedScript(itemID: itemID) {
-            return plan.guidedIntroductionLines(itemID: itemID)
-        }
-
-        guard usesArmRaiseScript else {
-            return plan.fingerIntroductionLines(itemID: itemID)
-        }
-
-        let activity = plan.routineExercise(for: .armRaise).activities.first
-        return ArmRaiseGuidance.introduction(
-            for: activity?.side ?? .left,
-            sets: activity?.sets ?? ScriptedRepetitions.recordedSets,
-            repetitions: activity?.goal ?? ScriptedRepetitions.recordedRepetitions
-        )
-    }
+    // MARK: - Helpers
 
     private static func asset(for kind: TherapyKind) -> ExerciseAnimationAsset {
         switch kind {

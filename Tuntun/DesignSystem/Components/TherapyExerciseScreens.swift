@@ -188,16 +188,17 @@ struct TMTherapyIntroFlowActions {
 ///
 /// It draws no back control and no Start button: the caller opens the session itself, and
 /// `flowActions` puts underlined Pause, End and Skip text actions at the bottom of the page, as on
-/// the rests. The caller shows it inside a navigation bar, whose trailing side carries the one
-/// control a caller may need when it cannot go on by itself (a readiness action), or, after a
-/// rest, the countdown; a message explaining it is a small muted line under the title. At
-/// accessibility text sizes the columns stack.
+/// the rests, under `autoStart`, the bar that fills until the caller opens the session. The caller
+/// shows it inside a navigation bar, whose trailing side carries the one control a caller may need
+/// when it cannot go on by itself (a readiness action); a message explaining it is a small muted
+/// line under the title. At accessibility text sizes the columns stack.
 struct TMTherapyExerciseIntro<Media: View, Targets: View, Notes: View>: View {
     let heading: TMTherapyExerciseHeading
     let focusTitle: LocalizedStringKey
     let focus: Text
     var message: Text? = nil
-    var countdownSeconds: Int? = nil
+    /// The countdown to the session opening by itself, as a bar above the flow actions.
+    var autoStart: TMTherapyAutoStartProgress? = nil
     /// Shown only when set, as a yellow capsule in the navigation bar's trailing side.
     var actionTitle: LocalizedStringKey? = nil
     var actionDisabled = false
@@ -345,27 +346,34 @@ struct TMTherapyExerciseIntro<Media: View, Targets: View, Notes: View>: View {
 
     @ViewBuilder
     private var flowActionRow: some View {
-        if let flowActions {
-            TMTherapyFlowActions(
-                paused: flowActions.paused,
-                disabled: flowActions.disabled,
-                pause: flowActions.pause,
-                stop: flowActions.stop,
-                skip: flowActions.skip
-            )
+        if autoStart != nil || flowActions != nil {
+            VStack(spacing: 16) {
+                if let autoStart {
+                    TMTherapyAutoStartBar(progress: autoStart)
+                        .frame(maxWidth: 480)
+                }
+
+                if let flowActions {
+                    TMTherapyFlowActions(
+                        paused: flowActions.paused,
+                        disabled: flowActions.disabled,
+                        pause: flowActions.pause,
+                        stop: flowActions.stop,
+                        skip: flowActions.skip
+                    )
+                }
+            }
+            .padding(.horizontal, 24)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
             .background(TherapyPalette.progressCanvas)
         }
     }
 
-    /// The countdown after a rest, or the caller's action. Nothing at all when there is
-    /// neither, so the page matches the mockup.
+    /// The caller's action. Nothing at all without one, so the page matches the mockup.
     @ViewBuilder
     private var actionRow: some View {
-        if let countdownSeconds {
-            countdownCapsule(countdownSeconds)
-        } else if let actionTitle {
+        if let actionTitle {
             actionButton(actionTitle)
         }
     }
@@ -385,22 +393,6 @@ struct TMTherapyExerciseIntro<Media: View, Targets: View, Notes: View>: View {
         .buttonStyle(TMTherapySoundButtonStyle())
         .disabled(actionDisabled)
         .opacity(actionDisabled ? 0.5 : 1)
-    }
-
-    private func countdownCapsule(_ seconds: Int) -> some View {
-        Text(
-            verbatim: Duration
-                .seconds(seconds)
-                .formatted(.time(pattern: .minuteSecond(padMinuteToLength: 2)))
-        )
-        .typography(size: 24, weight: .bold, relativeTo: .title2)
-        .monospacedDigit()
-        .foregroundStyle(TherapyPalette.onBrand)
-        .padding(.horizontal, 18)
-        .frame(minHeight: 40)
-        .background(TherapyPalette.brand, in: Capsule())
-        .accessibilityLabel("calibration.countdown")
-        .accessibilityValue(Text(seconds, format: .number))
     }
 }
 
