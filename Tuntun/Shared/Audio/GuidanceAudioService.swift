@@ -477,7 +477,7 @@ final class GuidanceAudioService: NSObject, AVSpeechSynthesizerDelegate {
     /// The shared configuration, so narration stays on the same loud route whether or not
     /// voice commands are listening.
     private func activateSession() async throws {
-        try await NarrationAudioSession.activate(allowsBluetoothMicrophone: true)
+        try await NarrationAudioSession.activate()
     }
 
     /// Starts a new recognition request on the running input engine. The engine keeps running

@@ -9937,13 +9937,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "English on-device voice recognition is required but unavailable on this iPad."
+            "value" : "Download English (US) for Dictation in Settings › General › Keyboard, then try again."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengenalan suara bahasa Inggris di perangkat diperlukan, tetapi tidak tersedia di iPad ini."
+            "value" : "Unduh bahasa Inggris (AS) untuk Dikte di Pengaturan › Umum › Papan Ketik, lalu coba lagi."
           }
         }
       }
