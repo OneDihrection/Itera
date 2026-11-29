@@ -309,8 +309,8 @@ struct TMFingerSessionView<Service: FingerSessionServiceProtocol>: View {
     private func example(_ model: Service.Session) -> some View {
         TMFingerExampleView(
             exercise: model.activity.kind,
-            phase: model.calibrationMessage == "calibration.intro" ? .demonstration : model.activity.phase,
-            returning: model.activity.returning || model.activity.needsStart,
+            phase: model.examplePhase,
+            returning: model.exampleReturning,
             finger: model.activity.finger, side: model.routine.side, paused: model.paused || model.waitingForCamera
         )
         .background(TherapyPalette.mediaBackground)

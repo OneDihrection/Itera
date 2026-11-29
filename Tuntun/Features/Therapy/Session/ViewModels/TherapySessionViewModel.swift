@@ -686,15 +686,12 @@ private actor PresentationFixtureRepository: SessionRepository {
 // MARK: - Demonstration step
 
 extension TherapySessionViewModel {
-    /// What the arm raise, elbow bend and reach example shows: it loops on the demonstration
-    /// card; otherwise it plays into and holds the pose the activity asks for, the target while
-    /// the patient captures or moves toward it and the start while they hold or return to it, as
-    /// the finger examples play the half-cycle matching the current instruction.
+    /// What the arm raise, elbow bend and reach example shows: from the opening and demonstration
+    /// cues through practice it plays into and holds the pose the activity asks for, the target
+    /// while the patient captures or moves toward it and the start while they hold or return to
+    /// it, as the finger examples play the half-cycle matching the current instruction. Only the
+    /// plan intro loops.
     var demoPlayback: TherapyAnimationPlayback {
-        if snapshot.stage == .demonstration {
-            return .looping
-        }
-
         switch snapshot.presentation {
         case .movement(let movement):
             return movement.towardTarget ? .peak : .neutral
@@ -726,7 +723,7 @@ extension TherapySessionViewModel {
 
     /// The demonstration column's title, naming the pose the example is holding.
     var demoTitleKey: String {
-        guard showsMovementExample, snapshot.stage != .demonstration else {
+        guard showsMovementExample else {
             return "session.followMovement"
         }
 

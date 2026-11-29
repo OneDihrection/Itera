@@ -54,6 +54,10 @@ protocol FingerSessionViewModelProtocol: AnyObject, Observable {
     var exerciseTitle: String { get }
     var demoRevision: Int { get }
     var demoTitleKey: String { get }
+    /// The phase the live example plays, following the current step from the setup cue on.
+    var examplePhase: FingerPhase { get }
+    /// Whether the live example plays the return half of the movement.
+    var exampleReturning: Bool { get }
     var demoAnnouncement: String { get }
     /// The capture owner the camera preview attaches to.
     var cameraService: HandCameraService { get }
@@ -1383,8 +1387,31 @@ extension FingerSessionViewModel {
         localized(demoAnnouncementKey)
     }
 
-    /// The example's step, matching what `TMFingerExampleView` is given: the looping intro while
-    /// calibration is introduced, held poses while they are calibrated, then practice.
+    /// The live example follows the current step, as practice does; only the plan intro and the
+    /// upcoming-exercise page loop (`.demonstration`). The start pose is held under the setup cue,
+    /// the post-calibration demonstration and before the forearm sweep, which plays the turn.
+    var examplePhase: FingerPhase {
+        switch activity.phase {
+        case .range:
+            return activity.rangeReady ? .active : .baseline
+        case .demonstration, .rangeResult:
+            return .baseline
+        default:
+            return activity.phase
+        }
+    }
+
+    var exampleReturning: Bool {
+        guard activity.phase != .range else {
+            return false
+        }
+
+        return activity.returning || activity.needsStart
+    }
+
+    /// The example's step for highlighting: the setup cue is its own step, so the start pose
+    /// pulses when calibration starts rather than under the setup narration; then held poses while
+    /// they are calibrated, then practice.
     fileprivate var demoPose: FingerDemoStep.Pose {
         if calibrationMessage == "calibration.intro" {
             return .intro

@@ -23,7 +23,7 @@ protocol BalanceSessionViewModelProtocol: AnyObject, Observable {
     var paused: Bool { get }
     var demoRevision: Int { get }
     var calibrationMessage: String? { get }
-    /// True once calibration finishes: practice shows the demonstration's target pose still.
+    /// The demonstration's playback: the pose the patient is asked for, from the opening cue on.
     var demoPlayback: TherapyAnimationPlayback { get }
     var countdownOverlaySeconds: Int? { get }
     /// Whether the patient is in position, for the camera's tracking-status chip; nil hides it.
@@ -106,13 +106,9 @@ final class BalanceSessionViewModel: BalanceSessionViewModelProtocol {
     @ObservationIgnored private var openingGate: GuidanceGate?
     @ObservationIgnored private var countdownDeadline: Double?
 
-    /// What the demonstration shows: it loops while the opening cue introduces the exercise,
-    /// then plays into and holds the pose the patient is asked for, as the finger examples do.
+    /// What the demonstration shows: from the opening cue on it plays into and holds the pose the
+    /// patient is asked for, as the finger examples do. Only the plan intro loops.
     var demoPlayback: TherapyAnimationPlayback {
-        if openingCue == .intro {
-            return .looping
-        }
-
         switch snapshot.phase {
         case .calibratingRange, .reaching:
             return .peak
