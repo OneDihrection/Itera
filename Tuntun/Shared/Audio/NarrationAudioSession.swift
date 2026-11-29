@@ -18,6 +18,11 @@ import AVFoundation
 ///
 /// Until microphone permission is granted the session uses `.playback` with `.spokenAudio`:
 /// activating a recording category would otherwise trigger the permission prompt on its own.
+///
+/// Bluetooth is output only (A2DP), and listening always prefers the built-in microphone. A
+/// headset microphone (HFP) drops narration to call quality and feeds the on-device en-US
+/// recognizer narrowband audio it has no model for: with AirPods connected the system spoke a
+/// "download the language" prompt into the headphones instead of recognizing "stop" and "go".
 enum NarrationAudioSession {
     /// Launch argument that restores `.voiceChat` while listening, to compare on a device.
     static let voiceChatComparisonArgument = "-TuntunVoiceChatAudioMode"
@@ -40,13 +45,13 @@ enum NarrationAudioSession {
     /// `setCategory` and `setActive(true)` block until the hardware is reconfigured, so they never
     /// run on the main thread. The request is counted now, before the work is queued, so a
     /// deactivation requested earlier cannot switch the session off after it.
-    static func activate(allowsBluetoothMicrophone: Bool = false) async throws {
+    static func activate() async throws {
         countActivationRequest()
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             sessionQueue.async {
                 do {
-                    try configureAndActivate(allowsBluetoothMicrophone: allowsBluetoothMicrophone)
+                    try configureAndActivate()
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)
@@ -57,11 +62,11 @@ enum NarrationAudioSession {
 
     /// Configures and activates the shared session on the calling thread, for callers that
     /// already run on their own audio queue (`AudioInputWorker`). Never call it on the main thread.
-    static func activateBlocking(allowsBluetoothMicrophone: Bool = false) throws {
+    static func activateBlocking() throws {
         assert(!Thread.isMainThread, "Activate the audio session with the async activate() on the main thread")
 
         countActivationRequest()
-        try configureAndActivate(allowsBluetoothMicrophone: allowsBluetoothMicrophone)
+        try configureAndActivate()
     }
 
     private static func countActivationRequest() {
@@ -76,24 +81,21 @@ enum NarrationAudioSession {
     /// Changing the category or reactivating while audio plays reconfigures the route and sample
     /// rate, which clicks and glitches music and narration. Every caller therefore asks for the
     /// same configuration, and repeated calls are no-ops apart from the speaker check.
-    private static func configureAndActivate(allowsBluetoothMicrophone: Bool) throws {
+    private static func configureAndActivate() throws {
         hardwareLock.lock()
         defer { hardwareLock.unlock() }
 
         let session = AVAudioSession.sharedInstance()
-        let changed = try configureCategory(
-            of: session,
-            allowsBluetoothMicrophone: allowsBluetoothMicrophone
-        )
+        let changed = try configureCategory(of: session)
 
         guard changed || !isSessionActive else {
-            enforceSpeakerIfNeeded(session)
+            enforceRoute(session)
             return
         }
 
         try session.setActive(true)
         setActiveState(true)
-        enforceSpeakerIfNeeded(session)
+        enforceRoute(session)
 
         #if DEBUG
         LogManager.shared.info("Audio session configured category=\(session.category.rawValue)", category: .audio)
@@ -178,17 +180,14 @@ enum NarrationAudioSession {
                 return
             }
 
-            enforceSpeakerIfNeeded(AVAudioSession.sharedInstance())
+            enforceRoute(AVAudioSession.sharedInstance())
         }
     }
 
     // MARK: - Private
 
     /// Applies the app-wide category, returning true when it had to change.
-    private static func configureCategory(
-        of session: AVAudioSession,
-        allowsBluetoothMicrophone: Bool
-    ) throws -> Bool {
+    private static func configureCategory(of session: AVAudioSession) throws -> Bool {
         guard AVAudioApplication.shared.recordPermission == .granted else {
             let matches = session.category == .playback
                 && session.mode == .spokenAudio
@@ -201,18 +200,16 @@ enum NarrationAudioSession {
             return true
         }
 
-        var options: AVAudioSession.CategoryOptions = [
+        let options: AVAudioSession.CategoryOptions = [
             .defaultToSpeaker,
             .allowBluetoothA2DP,
         ]
 
-        if allowsBluetoothMicrophone {
-            options.insert(.allowBluetoothHFP)
-        }
-
+        // A session left with `.allowBluetoothHFP` (an earlier build) must drop it.
         let matches = session.category == .playAndRecord
             && session.mode == playAndRecordMode
             && session.categoryOptions.isSuperset(of: options)
+            && !session.categoryOptions.contains(.allowBluetoothHFP)
 
         if matches {
             return false
@@ -220,6 +217,39 @@ enum NarrationAudioSession {
 
         try session.setCategory(.playAndRecord, mode: playAndRecordMode, options: options)
         return true
+    }
+
+    /// The speaker and microphone checks run after every activation and route change.
+    private static func enforceRoute(_ session: AVAudioSession) {
+        enforceSpeakerIfNeeded(session)
+        preferBuiltInMicrophone(session)
+    }
+
+    /// Keeps listening on the iPad's microphone when headphones with a microphone are connected,
+    /// so on-device recognition hears the same input with or without them. Touches the session
+    /// only when the preference differs, so repeated calls do not reconfigure the route.
+    private static func preferBuiltInMicrophone(_ session: AVAudioSession) {
+        guard session.category == .playAndRecord else {
+            return
+        }
+
+        let builtIn = session.availableInputs?.first { input in
+            input.portType == .builtInMic
+        }
+
+        guard let builtIn, session.preferredInput?.uid != builtIn.uid else {
+            return
+        }
+
+        do {
+            try session.setPreferredInput(builtIn)
+
+            #if DEBUG
+            LogManager.shared.info("Audio input set to the built-in microphone", category: .audio)
+            #endif
+        } catch {
+            LogManager.shared.error("Audio built-in microphone preference failed", error: error, category: .audio)
+        }
     }
 
     /// Moves output from the receiver to the built-in speaker. Headphones and Bluetooth
