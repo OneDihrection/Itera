@@ -15,13 +15,10 @@ import Vision
 ///
 /// Every stored frame is filtered as `RepClipPrivacy` asks before it is encoded: the background
 /// is blurred through Vision person segmentation, and each head (from the body pose and from
-/// face detection) is pixelated. Vision runs on the full camera frame, so small faces and the
-/// person's outline are found, while compositing happens at `outputWidth`. Only the Vision
-/// requests a chosen filter needs are run. A person's head is placed from the face points, or
-/// from the neck and shoulders when the face was not seen; an observation with none of these
-/// shows no head and needs none. When a chosen filter cannot be applied, the frame fails
-/// closed: a missing head reuses head regions seen within `headMemory`, and otherwise the whole
-/// picture is blurred. A frame is never kept with less censoring than was chosen.
+/// face detection) is pixelated. Only the Vision requests a chosen filter needs are run. When a
+/// chosen filter cannot be applied, the frame fails closed: a missing head reuses head regions
+/// seen within `headMemory`, and otherwise the whole picture is blurred. A frame is never kept
+/// with less censoring than was chosen.
 ///
 /// Hand cameras have no body pose and usually look at the hands, so their frames are offered
 /// without head evidence: only faces the detector finds are pixelated, and a frame with no
@@ -35,10 +32,7 @@ final class RepClipFrameSource: @unchecked Sendable {
     static let outputWidth = 320
     /// Longer than the longest recorded repetition (`KeyRepRecorder.maximumRepSeconds`).
     private static let ringSeconds = 65.0
-    /// Long enough to bridge a pose dropout (standing up, an arm across the face) without
-    /// blurring the whole frame.
-    private static let headMemory = 1.0
-    private static let statisticsInterval = 5.0
+    private static let headMemory = 0.3
     /// Sets whose clips are held; the older one is still waiting to be taken for saving.
     private static let maximumGroups = 2
 
@@ -66,29 +60,6 @@ final class RepClipFrameSource: @unchecked Sendable {
     private var groupOrder: [UUID] = []
     private var lastHeads: (time: Double, regions: [CGRect])?
     private var lastFailureLog = -Double.infinity
-    private var statistics = FilterStatistics()
-    private var lastStatisticsLog = -Double.infinity
-
-    /// How one frame was censored, counted for the periodic diagnostics line.
-    private enum FilterOutcome {
-        /// Only the chosen regions were filtered.
-        case local
-        /// A missing head reused the regions seen within `headMemory`.
-        case remembered
-        /// A chosen filter could not be applied, so the whole frame was blurred.
-        case wholeFrame
-        /// Vision failed, so the whole frame was blurred.
-        case error
-    }
-
-    private struct FilterStatistics {
-        var local = 0
-        var remembered = 0
-        var wholeFrame = 0
-        var error = 0
-        var visionSeconds = 0.0
-        var visionFrames = 0
-    }
 
     // MARK: - Control
 
@@ -257,29 +228,8 @@ final class RepClipFrameSource: @unchecked Sendable {
         let small = Self.scaled(source, to: size)
         let bounds = CGRect(origin: .zero, size: size)
 
-        var outcome = FilterOutcome.local
-        let filteredImage = filtered(
-            small,
-            camera: image,
-            time: time,
-            heads: heads,
-            privacy: privacy,
-            outcome: &outcome
-        )
-
-        let output: CIImage
-
-        if let filteredImage {
-            output = filteredImage
-        } else {
-            if outcome != .error {
-                outcome = .wholeFrame
-            }
-
-            output = Self.blurred(small, sigma: 16, bounds: bounds)
-        }
-
-        record(outcome, at: time)
+        let output = filtered(small, time: time, heads: heads, privacy: privacy)
+            ?? Self.blurred(small, sigma: 16, bounds: bounds)
 
         return context.jpegRepresentation(
             of: output,
@@ -288,17 +238,13 @@ final class RepClipFrameSource: @unchecked Sendable {
         )
     }
 
-    /// Applies the chosen filters to `image`, or returns nil when one of them cannot be applied,
-    /// so the caller blurs the whole frame.
-    /// - Parameter camera: The full-resolution frame `image` was scaled from; Vision runs on it,
-    ///   because a face a metre or two away is only a few pixels wide at `outputWidth`.
+    /// Applies the chosen filters, or returns nil when one of them cannot be applied, so the
+    /// caller blurs the whole frame.
     private func filtered(
         _ image: CIImage,
-        camera: CVPixelBuffer,
         time: Double,
         heads: [RepClipHead]?,
-        privacy: RepClipPrivacy,
-        outcome: inout FilterOutcome
+        privacy: RepClipPrivacy
     ) -> CIImage? {
         var requests: [VNRequest] = []
 
@@ -314,18 +260,12 @@ final class RepClipFrameSource: @unchecked Sendable {
             return image
         }
 
-        let visionStart = ProcessInfo.processInfo.systemUptime
-
         do {
-            try VNImageRequestHandler(cvPixelBuffer: camera, orientation: .up).perform(requests)
+            try VNImageRequestHandler(ciImage: image, orientation: .up).perform(requests)
         } catch {
             logFailure("Rep clip filtering failed: \(error.localizedDescription)", at: time)
-            outcome = .error
             return nil
         }
-
-        statistics.visionSeconds += ProcessInfo.processInfo.systemUptime - visionStart
-        statistics.visionFrames += 1
 
         let size = image.extent.size
         let bounds = CGRect(origin: .zero, size: size)
@@ -336,18 +276,12 @@ final class RepClipFrameSource: @unchecked Sendable {
                 return nil
             }
 
-            let mask = Self.personMask(CIImage(cvPixelBuffer: result.pixelBuffer), size: size)
+            let mask = Self.scaled(CIImage(cvPixelBuffer: result.pixelBuffer), to: size)
             output = Self.blurringBackground(output, mask: mask, bounds: bounds)
         }
 
         if privacy.blursFace {
-            guard let regions = headRegions(
-                heads: heads,
-                faces: faces.results ?? [],
-                size: size,
-                time: time,
-                outcome: &outcome
-            ) else {
+            guard let regions = headRegions(heads: heads, faces: faces.results ?? [], size: size, time: time) else {
                 return nil
             }
 
@@ -362,8 +296,7 @@ final class RepClipFrameSource: @unchecked Sendable {
         heads: [RepClipHead]?,
         faces: [VNFaceObservation],
         size: CGSize,
-        time: Double,
-        outcome: inout FilterOutcome
+        time: Double
     ) -> [CGRect]? {
         let faceRegions = faces.map { face in
             let box = VNImageRectForNormalizedRect(face.boundingBox, Int(size.width), Int(size.height))
@@ -376,18 +309,17 @@ final class RepClipFrameSource: @unchecked Sendable {
             return faceRegions
         }
 
-        // An observation with no face, neck or shoulder point (an arm or hips alone, a head out
-        // of frame) shows no head, so it neither needs a region nor forces a whole-frame blur.
-        let poseRegions = heads.compactMap { Self.region(for: $0, size: size) }
-        let located = poseRegions + faceRegions
+        let poseRegions = heads.map { Self.region(for: $0, size: size) }
+        let located = poseRegions.compactMap { $0 } + faceRegions
+        // A person whose head was not located is covered only when face detection found one.
+        let everyHeadCovered = !poseRegions.contains(nil) || !faceRegions.isEmpty
 
-        if !located.isEmpty {
+        if !located.isEmpty, everyHeadCovered {
             lastHeads = (time, located)
             return located
         }
 
         if let lastHeads, time - lastHeads.time <= Self.headMemory {
-            outcome = .remembered
             return lastHeads.regions
         }
 
@@ -396,12 +328,10 @@ final class RepClipFrameSource: @unchecked Sendable {
         return nil
     }
 
-    /// A square around the face points, large enough for hair and a turned head, or one placed
-    /// from the neck and shoulders when the face points are missing. Nil when the observation
-    /// shows none of them.
+    /// A square around the face points, large enough for hair and a turned head.
     private static func region(for head: RepClipHead, size: CGSize) -> CGRect? {
         guard !head.face.isEmpty else {
-            return shoulderRegion(for: head, size: size)
+            return nil
         }
 
         let points = head.face.map { pixel($0, size: size) }
@@ -412,33 +342,6 @@ final class RepClipFrameSource: @unchecked Sendable {
         let spread = points.map { distance($0, center) }.max() ?? 0
         let neckDistance = head.neck.map { distance(pixel($0, size: size), center) } ?? 0
         let half = max(spread * 1.8, neckDistance * 0.9, size.height * 0.08)
-
-        return CGRect(x: center.x - half, y: center.y - half, width: half * 2, height: half * 2)
-    }
-
-    /// Where the head sits when only the neck and shoulders were seen (a head turned away, a
-    /// face the pose missed): centred a little above the neck and sized by the shoulder width.
-    private static func shoulderRegion(for head: RepClipHead, size: CGSize) -> CGRect? {
-        let neck = head.neck.map { pixel($0, size: size) }
-        let shoulders = head.shoulders.map { pixel($0, size: size) }
-
-        guard let base = neck ?? shoulders.first else {
-            return nil
-        }
-
-        let shoulderWidth: CGFloat
-
-        if shoulders.count == 2 {
-            shoulderWidth = distance(shoulders[0], shoulders[1])
-        } else if let neck, let shoulder = shoulders.first {
-            shoulderWidth = distance(neck, shoulder) * 2
-        } else {
-            shoulderWidth = 0
-        }
-
-        let half = max(shoulderWidth * 0.7, size.height * 0.08)
-        // Vision's origin is bottom-left, so the head is at a larger y than the neck.
-        let center = CGPoint(x: base.x, y: base.y + max(shoulderWidth * 0.6, half))
 
         return CGRect(x: center.x - half, y: center.y - half, width: half * 2, height: half * 2)
     }
@@ -458,41 +361,6 @@ final class RepClipFrameSource: @unchecked Sendable {
 
         lastFailureLog = time
         LogManager.shared.warning(message, category: .tracking)
-    }
-
-    /// Counts `outcome` and, at most every `statisticsInterval`, logs how frames were censored
-    /// and the average Vision time, so a device run shows how often whole frames are blurred.
-    private func record(_ outcome: FilterOutcome, at time: Double) {
-        switch outcome {
-        case .local:
-            statistics.local += 1
-        case .remembered:
-            statistics.remembered += 1
-        case .wholeFrame:
-            statistics.wholeFrame += 1
-        case .error:
-            statistics.error += 1
-        }
-
-        guard time - lastStatisticsLog >= Self.statisticsInterval else {
-            return
-        }
-
-        let averageVision = statistics.visionFrames > 0
-            ? statistics.visionSeconds / Double(statistics.visionFrames) * 1000
-            : 0
-
-        if lastStatisticsLog.isFinite {
-            LogManager.shared.debug(
-                "Rep clip frames local=\(statistics.local) remembered=\(statistics.remembered) "
-                    + "wholeFrame=\(statistics.wholeFrame) error=\(statistics.error) "
-                    + "vision=\(String(format: "%.1f", averageVision))ms",
-                category: .tracking
-            )
-        }
-
-        lastStatisticsLog = time
-        statistics = FilterStatistics()
     }
 
     // MARK: - Image operations
@@ -521,32 +389,6 @@ final class RepClipFrameSource: @unchecked Sendable {
         image
             .clampedToExtent()
             .applyingGaussianBlur(sigma: sigma)
-            .cropped(to: bounds)
-    }
-
-    /// The segmentation mask at `size`, made decisive: the `.fast` mask is soft and often leaves
-    /// a person (close-up hands and arms especially) below half strength, which blurred them
-    /// with the room. Uncertain person pixels are raised, the outline grows by a couple of
-    /// pixels and its edge is feathered.
-    private static func personMask(_ mask: CIImage, size: CGSize) -> CIImage {
-        let bounds = CGRect(origin: .zero, size: size)
-        let gain = CGFloat(2.5)
-        let bias = CGFloat(-0.25)
-
-        return scaled(mask, to: size)
-            .clampedToExtent()
-            .applyingFilter(
-                "CIColorMatrix",
-                parameters: [
-                    "inputRVector": CIVector(x: gain, y: 0, z: 0, w: 0),
-                    "inputGVector": CIVector(x: 0, y: gain, z: 0, w: 0),
-                    "inputBVector": CIVector(x: 0, y: 0, z: gain, w: 0),
-                    "inputBiasVector": CIVector(x: bias, y: bias, z: bias, w: 0),
-                ]
-            )
-            .applyingFilter("CIColorClamp")
-            .applyingFilter("CIMorphologyMaximum", parameters: [kCIInputRadiusKey: 2])
-            .applyingGaussianBlur(sigma: 1.5)
             .cropped(to: bounds)
     }
 

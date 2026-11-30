@@ -2674,30 +2674,3 @@ Verification: `xcodegen generate`, then Debug and Release iOS Simulator builds w
 At the product owner's request, the demonstration beside the camera no longer loops before or during calibration: it shows the intended movement as it does in practice, and the loop is kept for the plan intro. The guided session's demonstration stage (`TherapySessionViewModel.demoPlayback`, whose title now names the held start pose there too) and Balancing's opening `calibration.intro` cue (`BalanceSessionViewModel.demoPlayback`) now use the step mapping that calibration already used, so the clip holds the start pose under the cues and plays up to the peak at the target capture. Finger sessions choose the live example's phase in the view model (`examplePhase`, `exampleReturning`): the setup `calibration.intro` cue, the post-calibration demonstration and the range result hold the start pose, the forearm range step holds the start until the hand is steady and then plays the turn and holds it. The finger step highlight still treats the setup cue as its own step, so the start pose pulses when calibration starts. This supersedes "the intro and demonstration card still loop" in *Body demonstrations follow the movement*. Unchanged and still looping: the intro, History's detail panel, the finger upcoming-exercise page and fold towel's drawn demonstration.
 
 Verification: `xcodegen generate`, then a Debug iOS Simulator build with `IPHONEOS_DEPLOYMENT_TARGET=17.0`. Nothing was run on the iPad. Pending on the M1 iPad, both sides: arm raise, elbow bend, reach, a Balancing arm exercise, sit to stand, a finger exercise and forearm rotation show the held start pose under the opening and demonstration cues, play up at the target capture and follow each repetition; the forearm sweep plays the turn; pause and camera waits freeze; Reduce Motion jumps to the poses; the intro, History panel, upcoming finger page and towel still loop.
-
-## Local face censoring in clips (2026-11-29)
-
-The product owner reported that key-repetition clips in the Progress detail panel often showed the whole frame blurred, in body and hand exercises alike, so the movement could not be seen. There were two causes in `RepClipFrameSource`:
-
-- **Weak person mask.** Segmentation (`.fast`) ran on the 320 px thumbnail. Its soft mask often left the patient, especially close-up hands and arms, below half strength, so with "Wajah & latar" they were blurred with the room. This was the only way a hand clip could be covered almost entirely.
-- **Fail-closed too eagerly.** In body clips, any pose observation without face points (a fragment with an arm only, a turned head) blurred the whole frame unless face detection found a face. At 320 px a face 1–2 m away is about 15 px wide, so the detector usually missed it. The 0.3 s head memory then ran out.
-
-Changes:
-
-- Segmentation and face detection run on the full camera frame (`VNImageRequestHandler(cvPixelBuffer:)`). Results map into the 320 px output as before, and compositing stays at 320 px.
-- `personMask` boosts the mask (gain 2.5, bias −0.25, clamped), grows it by 2 px (`CIMorphologyMaximum`) and feathers it (sigma 1.5). The room blur is unchanged (sigma 10).
-- `RepClipHead` carries the shoulders (confidence ≥ 0.1, like the face points). When the face points are missing, `shoulderRegion` places the head 0.6 shoulder widths above the neck, at half-size 0.7 shoulder widths (at least 8% of the height).
-- **ADR-009 amended.** An observation with no face, neck or shoulder point shows no head. It no longer forces a whole-frame blur. Whole-frame blurring now happens only when no head is located at all (by pose or face box) and none was seen within `headMemory`, now 1.0 s (was 0.3 s).
-- Diagnostics: every 5 s a debug line (`.tracking`) counts frames censored locally, by memory, whole-frame and on error, with the mean Vision time per clip frame.
-
-Verification: `xcodegen generate`, then Debug and Release iOS Simulator builds with `IPHONEOS_DEPLOYMENT_TARGET=17.0`. A temporary harness on the development Mac compared the production `RepClipFrameSource` against the previous one on an arm-raise demonstration frame (1280×720, face censoring only). The changed-pixel share against the unfiltered frame was measured for each case. With the face visible, both versions pixelated only the head (1–2%). With the face covered, so neither the detector nor the face points found it:
-
-| Case | Previous | Now |
-| --- | --- | --- |
-| Neck and shoulders only | 41.6% (whole frame) | 2.6%, square over the head |
-| An extra arm-only observation | 41.6% (whole frame) | 1.7–2.6% |
-| Nobody located | 41.6% | 41.6% (fail closed) |
-
-The mannequin is still not segmented as a person, so the strengthened mask is unverified on a real person.
-
-Pending on the M1 iPad with "Wajah & latar": arm raise, sit to stand, and a finger or towel session. The clip should show a sharp patient with only the head pixelated. The `Rep clip frames` line should show few `wholeFrame` frames, and its Vision time should leave body and hand inference timing unaffected.
