@@ -29,4 +29,6 @@ struct RepClipHead: Sendable {
     /// Confident nose, eye and ear points; empty when the face could not be located.
     let face: [CGPoint]
     let neck: CGPoint?
+    /// Confident shoulder points, used to place the head when the face points are missing.
+    let shoulders: [CGPoint]
 }

@@ -684,7 +684,11 @@ final class BodyTrackingService: NSObject, AVCaptureVideoDataOutputSampleBufferD
             return CGPoint(x: point.location.x, y: y)
         }
 
-        return RepClipHead(face: faceJoints.compactMap(located), neck: located(.neck))
+        return RepClipHead(
+            face: faceJoints.compactMap(located),
+            neck: located(.neck),
+            shoulders: [.leftShoulder, .rightShoulder].compactMap(located)
+        )
     }
 
     private enum TrackingError: Error { case cameraUnavailable }
