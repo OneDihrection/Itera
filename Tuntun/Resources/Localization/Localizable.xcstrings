@@ -4550,6 +4550,1247 @@
         }
       }
     },
+    "evidence.disclaimer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuntun guides home practice after stroke. It does not diagnose, prescribe treatment or replace your doctor or therapist. The research below supports the rehabilitation principles behind each exercise; it does not show that Tuntun itself, its camera tracking or its figures have been clinically validated. Practise only exercises approved for you, stay within a comfortable, pain-free range, and stop if you feel pain, dizziness, chest discomfort, unusual shortness of breath or loss of balance."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuntun memandu latihan di rumah setelah stroke. Tuntun tidak mendiagnosis, tidak meresepkan terapi, dan tidak menggantikan dokter atau terapis. Penelitian di bawah ini mendukung prinsip rehabilitasi di balik setiap latihan; penelitian tersebut tidak membuktikan bahwa Tuntun, pelacakan kameranya, atau angkanya sudah tervalidasi secara klinis. Lakukan hanya latihan yang disetujui untukmu, bergerak dalam rentang yang nyaman dan tidak nyeri, dan berhenti jika terasa nyeri, pusing, tidak nyaman di dada, sesak napas yang tidak biasa, atau kehilangan keseimbangan."
+          }
+        }
+      }
+    },
+    "evidence.group.exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan"
+          }
+        }
+      }
+    },
+    "evidence.group.limitations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits and safety"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batasan dan keselamatan"
+          }
+        }
+      }
+    },
+    "evidence.group.progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress figures"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angka progres"
+          }
+        }
+      }
+    },
+    "evidence.group.sessionFlow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session steps"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langkah sesi"
+          }
+        }
+      }
+    },
+    "evidence.introMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This exercise was chosen from stroke rehabilitation research."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan ini dipilih berdasarkan penelitian rehabilitasi stroke."
+          }
+        }
+      }
+    },
+    "evidence.introTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scientific basis"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dasar ilmiah"
+          }
+        }
+      }
+    },
+    "evidence.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These sources come from our own desk research in PubMed, PubMed Central, Cochrane, professional stroke-rehabilitation guidelines, publisher records and Apple's App Review documentation. We separate direct, movement-specific evidence from indirect support for broader principles."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber-sumber ini berasal dari penelusuran pustaka kami sendiri di PubMed, PubMed Central, Cochrane, pedoman rehabilitasi stroke profesional, catatan penerbit, dan dokumentasi App Review Apple. Kami membedakan bukti langsung untuk gerakan tertentu dari dukungan tidak langsung untuk prinsip yang lebih umum."
+          }
+        }
+      }
+    },
+    "evidence.openHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens in Safari."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka di Safari."
+          }
+        }
+      }
+    },
+    "evidence.sectionTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scientific sources"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber ilmiah"
+          }
+        }
+      }
+    },
+    "evidence.settingsFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The research behind each exercise, session step and progress figure, with links to the papers."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penelitian di balik setiap latihan, langkah sesi, dan angka progres, beserta tautan ke makalahnya."
+          }
+        }
+      }
+    },
+    "evidence.showAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View all sources"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat semua sumber"
+          }
+        }
+      }
+    },
+    "evidence.showSources" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View sources"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lihat sumber"
+          }
+        }
+      }
+    },
+    "evidence.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scientific Sources"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber Ilmiah"
+          }
+        }
+      }
+    },
+    "evidence.topic.armRaise.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raising the arm practises lifting the shoulder for forward and overhead reaching. Guidelines and a trial support shoulder training; stay within a comfortable, pain-free height and never force the arm."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengangkat lengan melatih bahu untuk menjangkau ke depan dan ke atas. Pedoman dan sebuah uji klinis mendukung latihan bahu; tetap dalam ketinggian yang nyaman dan tidak nyeri, dan jangan memaksakan lengan."
+          }
+        }
+      }
+    },
+    "evidence.topic.calibration.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each session records your start pose and a comfortable target, so practice matches what you can do today. It is not a range-of-motion measurement or an assessment."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setiap sesi merekam posisi awal dan target yang nyaman, agar latihan sesuai kemampuanmu hari itu. Ini bukan pengukuran rentang gerak atau penilaian klinis."
+          }
+        }
+      }
+    },
+    "evidence.topic.calibration.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start and target calibration"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrasi posisi awal dan target"
+          }
+        }
+      }
+    },
+    "evidence.topic.completedExercises.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows whether today's plan was started, partly done or finished. It describes practice, not impairment or recovery."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunjukkan apakah rencana hari ini dimulai, sebagian selesai, atau selesai. Ini menggambarkan latihan, bukan kondisi atau pemulihan."
+          }
+        }
+      }
+    },
+    "evidence.topic.completedExercises.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises completed"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latihan selesai"
+          }
+        }
+      }
+    },
+    "evidence.topic.consistency.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compares repetitions within one session. Differences can reflect warm-up, attention, pain, camera error or tiredness; it is not a validated fatigue test."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membandingkan repetisi dalam satu sesi. Perbedaan bisa karena pemanasan, perhatian, nyeri, kesalahan kamera, atau lelah; ini bukan tes kelelahan yang tervalidasi."
+          }
+        }
+      }
+    },
+    "evidence.topic.consistency.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consistency and stamina"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestabilan dan daya tahan"
+          }
+        }
+      }
+    },
+    "evidence.topic.crossMidline.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaching across the body toward the opposite shoulder while keeping the trunk steady. Research shows the trunk often helps reaching after stroke; the posture reminder is a gentle cue, not a diagnosis."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menjangkau melewati tengah tubuh ke arah bahu seberang sambil menjaga badan tetap tegak. Penelitian menunjukkan badan sering ikut membantu saat menjangkau setelah stroke; pengingat postur hanyalah petunjuk ringan, bukan diagnosis."
+          }
+        }
+      }
+    },
+    "evidence.topic.crossMidlineDwell.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records how long the hand stayed at the target and how often the posture reminder appeared. Some trunk movement may be needed; these are review aids, not a diagnosis."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mencatat berapa lama tangan bertahan di target dan seberapa sering pengingat postur muncul. Sebagian gerakan badan mungkin memang diperlukan; ini alat bantu tinjauan, bukan diagnosis."
+          }
+        }
+      }
+    },
+    "evidence.topic.crossMidlineDwell.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holding time and posture reminders"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktu tahan dan pengingat postur"
+          }
+        }
+      }
+    },
+    "evidence.topic.demonstration.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The animation shows the start, direction, target and return. Watching movements has shown potential benefits after stroke, but watching the animation alone is not claimed to bring recovery."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animasi menunjukkan posisi awal, arah, target, dan kembali. Mengamati gerakan menunjukkan potensi manfaat setelah stroke, tetapi menonton animasi saja tidak diklaim membawa pemulihan."
+          }
+        }
+      }
+    },
+    "evidence.topic.demonstration.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demonstration before practice"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contoh gerakan sebelum latihan"
+          }
+        }
+      }
+    },
+    "evidence.topic.directionalReach.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaching to targets in several directions and returning to the start is goal-directed practice, central to stroke rehabilitation. Research supports reaching practice, not Tuntun's exact target positions or timing."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menjangkau target ke beberapa arah lalu kembali ke awal adalah latihan berorientasi tujuan yang penting dalam rehabilitasi stroke. Penelitian mendukung latihan menjangkau, bukan posisi target atau waktu yang persis dipakai Tuntun."
+          }
+        }
+      }
+    },
+    "evidence.topic.elbowBend.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bending and straightening the elbow is part of reaching and bringing the hand to the body. Guidelines support repeated, graded arm practice; elbow bending alone is not claimed to improve independence."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menekuk dan meluruskan siku adalah bagian dari menjangkau dan membawa tangan ke tubuh. Pedoman mendukung latihan lengan yang berulang dan bertahap; menekuk siku saja tidak diklaim meningkatkan kemandirian."
+          }
+        }
+      }
+    },
+    "evidence.topic.extensionSequence.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straightening the fingers one at a time practises finger extension and separate finger movement, used for release, buttoning and typing. People with strong finger stiffness may need a therapist's adaptation."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meluruskan jari satu per satu melatih meluruskan dan menggerakkan jari secara terpisah, yang dipakai untuk melepas benda, mengancingkan baju, dan mengetik. Orang dengan jari yang sangat kaku mungkin perlu penyesuaian dari terapis."
+          }
+        }
+      }
+    },
+    "evidence.topic.externalRotation.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning the shoulder outward is used in positioning the arm and reaching. Evidence comes from positioning and shoulder-training studies, not from these exact repetitions; never force it through pain."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memutar bahu ke arah luar dipakai untuk memposisikan lengan dan menjangkau. Buktinya berasal dari penelitian posisi dan latihan bahu, bukan dari repetisi yang persis ini; jangan memaksakan gerakan saat nyeri."
+          }
+        }
+      }
+    },
+    "evidence.topic.feedback.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short cues confirm a completed repetition or remind you to return to the start. Feedback can help after stroke, but no single type or timing is proven best, and a reminder is never a diagnosis."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petunjuk singkat mengonfirmasi repetisi yang selesai atau mengingatkan untuk kembali ke awal. Umpan balik dapat membantu setelah stroke, tetapi tidak ada satu jenis atau waktu yang terbukti terbaik, dan pengingat bukan diagnosis."
+          }
+        }
+      }
+    },
+    "evidence.topic.feedback.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visual and spoken feedback"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umpan balik visual dan suara"
+          }
+        }
+      }
+    },
+    "evidence.topic.foldTowel.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folding a towel combines reaching, grasp, release and both hands in an everyday task. Guidelines recommend practising meaningful daily tasks; towel folding is one practical example, not the only right one."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melipat handuk menggabungkan menjangkau, menggenggam, melepas, dan kedua tangan dalam tugas sehari-hari. Pedoman menganjurkan latihan tugas sehari-hari yang bermakna; melipat handuk adalah satu contoh praktis, bukan satu-satunya."
+          }
+        }
+      }
+    },
+    "evidence.topic.forearmRotation.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning the forearm orients the palm for eating, grooming and carrying. Stroke guidance supports practising such functional movements; the best number of repetitions is not established."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memutar lengan bawah mengarahkan telapak tangan untuk makan, merawat diri, dan membawa benda. Pedoman stroke mendukung latihan gerakan fungsional seperti ini; jumlah repetisi terbaiknya belum ditetapkan."
+          }
+        }
+      }
+    },
+    "evidence.topic.fullFist.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing and opening the hand practises grasp and release for everyday objects. The evidence supports this kind of movement, not a claim that it reduces stiffness or guarantees recovery."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengepal dan membuka tangan melatih menggenggam dan melepas benda sehari-hari. Bukti mendukung jenis gerakan ini, bukan klaim bahwa gerakan ini mengurangi kekakuan atau menjamin pemulihan."
+          }
+        }
+      }
+    },
+    "evidence.topic.hookFist.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bends the finger joints while keeping the knuckles still, to practise control of separate finger joints. No trial tests this movement alone; support is indirect, so use it only with your rehabilitation team's approval."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menekuk sendi jari sambil menjaga buku jari tetap diam, untuk melatih kendali sendi jari secara terpisah. Belum ada uji klinis untuk gerakan ini saja; dukungannya tidak langsung, jadi lakukan hanya dengan persetujuan tim rehabilitasimu."
+          }
+        }
+      }
+    },
+    "evidence.topic.internalRotation.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning the shoulder inward is used to bring the hand to the body in self-care. Support is indirect, and after stroke the shoulder may already turn inward, so use it only when your rehabilitation team approves."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memutar bahu ke arah dalam dipakai untuk membawa tangan ke tubuh saat merawat diri. Dukungannya tidak langsung, dan setelah stroke bahu mungkin sudah cenderung berputar ke dalam, jadi lakukan hanya jika tim rehabilitasimu menyetujuinya."
+          }
+        }
+      }
+    },
+    "evidence.topic.keyRepetitions.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few sample repetitions are kept for reviewing form. They may not represent the whole session and do not replace a clinical assessment."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beberapa contoh repetisi disimpan untuk meninjau bentuk gerakan. Contoh ini mungkin tidak mewakili seluruh sesi dan tidak menggantikan penilaian klinis."
+          }
+        }
+      }
+    },
+    "evidence.topic.keyRepetitions.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetition replays"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tayangan ulang repetisi"
+          }
+        }
+      }
+    },
+    "evidence.topic.measurement.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuntun estimates body and hand positions from one camera, which cannot see depth. Camera angle, distance, clothing, lighting and blocked limbs affect the results, so figures are approximate."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuntun memperkirakan posisi tubuh dan tangan dari satu kamera, yang tidak dapat melihat kedalaman. Sudut kamera, jarak, pakaian, cahaya, dan anggota tubuh yang tertutup memengaruhi hasil, jadi angkanya perkiraan."
+          }
+        }
+      }
+    },
+    "evidence.topic.measurement.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera tracking is guidance, not measurement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelacakan kamera adalah panduan, bukan pengukuran"
+          }
+        }
+      }
+    },
+    "evidence.topic.observedAngle.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The angle is estimated from a single camera and compared only with this session's start and target. It is approximate and is not a clinical range-of-motion measurement."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudut diperkirakan dari satu kamera dan hanya dibandingkan dengan posisi awal dan target sesi ini. Nilainya perkiraan dan bukan pengukuran rentang gerak klinis."
+          }
+        }
+      }
+    },
+    "evidence.topic.observedAngle.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate angle and range"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkiraan sudut dan rentang"
+          }
+        }
+      }
+    },
+    "evidence.topic.opposition.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practises thumb opposition, precision pinch and finger coordination used with small objects. Research supports repeated hand practice and finger-coordination training, but not this exact sequence on its own."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melatih jempol menyentuh jari, cubitan halus, dan koordinasi jari untuk memegang benda kecil. Penelitian mendukung latihan tangan berulang dan latihan koordinasi jari, tetapi bukan urutan gerakan ini secara khusus."
+          }
+        }
+      }
+    },
+    "evidence.topic.practiceHistory.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calendar shows how consistently you practise. A missed day is never shown as getting worse."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender menunjukkan seberapa rutin kamu berlatih. Hari yang terlewat tidak pernah ditampilkan sebagai kondisi yang memburuk."
+          }
+        }
+      }
+    },
+    "evidence.topic.practiceHistory.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily and weekly history"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riwayat harian dan mingguan"
+          }
+        }
+      }
+    },
+    "evidence.topic.practiceTime.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts only time while the camera could follow you, excluding pauses and lost tracking. It may undercount and is not your total exercise time."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya menghitung waktu saat kamera dapat mengikutimu, tanpa jeda dan saat pelacakan hilang. Angka ini bisa lebih kecil dan bukan total waktu latihanmu."
+          }
+        }
+      }
+    },
+    "evidence.topic.practiceTime.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time moving"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktu bergerak"
+          }
+        }
+      }
+    },
+    "evidence.topic.readiness.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup is kept apart from counted practice so the right body parts are in view. It is a safety and technical step, not a medical check of whether exercise is safe for you."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persiapan dipisahkan dari latihan yang dihitung agar bagian tubuh yang diperlukan terlihat kamera. Ini langkah keselamatan dan teknis, bukan pemeriksaan medis apakah latihan aman untukmu."
+          }
+        }
+      }
+    },
+    "evidence.topic.readiness.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position and camera check"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemeriksaan posisi dan kamera"
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionCycle.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A repetition counts only after a full cycle back to the start, so each one is a separate goal-directed movement. This is an app counting rule, not a clinical outcome."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu repetisi dihitung hanya setelah satu putaran penuh kembali ke awal, sehingga setiap repetisi adalah gerakan terarah yang terpisah. Ini aturan hitung aplikasi, bukan hasil klinis."
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionCycle.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start, target and return"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awal, target, dan kembali"
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionDuration.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tempo indicator used in movement research. It depends on distance, care, pain and strategy, so a faster repetition is not automatically a better one."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indikator tempo yang dipakai dalam penelitian gerakan. Nilainya dipengaruhi jarak, kehati-hatian, nyeri, dan cara bergerak, jadi repetisi yang lebih cepat tidak otomatis lebih baik."
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionDuration.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average time per repetition"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rata-rata waktu per repetisi"
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionsAndSets.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts describe how much movement was practised, which says more than scheduled time alone. They are not a recovery score, and more is not always better."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitungan menggambarkan seberapa banyak gerakan yang dilatih, yang lebih bermakna daripada waktu terjadwal saja. Ini bukan skor pemulihan, dan lebih banyak tidak selalu lebih baik."
+          }
+        }
+      }
+    },
+    "evidence.topic.repetitionsAndSets.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetitions and sets"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetisi dan set"
+          }
+        }
+      }
+    },
+    "evidence.topic.rest.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest helps manage tiredness, attention and movement quality. Stroke guidance recommends pacing to the person; the rest lengths are settings, not a proven best duration."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Istirahat membantu mengelola lelah, perhatian, dan kualitas gerakan. Pedoman stroke menganjurkan pengaturan tempo sesuai orangnya; lama istirahat adalah pengaturan, bukan durasi terbaik yang sudah terbukti."
+          }
+        }
+      }
+    },
+    "evidence.topic.rest.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rests between sets and exercises"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Istirahat antar set dan latihan"
+          }
+        }
+      }
+    },
+    "evidence.topic.safety.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exercise list is not a prescription for everyone. Follow your doctor or therapist, keep shoulder movements pain-free, use a stable chair and help for sit to stand, and stop if symptoms appear."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daftar latihan ini bukan resep untuk semua orang. Ikuti saran dokter atau terapis, jaga gerakan bahu tetap tidak nyeri, gunakan kursi yang kokoh dan pendamping untuk latihan duduk ke berdiri, dan berhenti jika muncul keluhan."
+          }
+        }
+      }
+    },
+    "evidence.topic.safety.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety and professional advice"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keselamatan dan saran profesional"
+          }
+        }
+      }
+    },
+    "evidence.topic.setsAndRepetitions.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount of practice matters, but the right amount differs for each person. That is why sets and repetitions can be adjusted instead of following one fixed prescription."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah latihan berpengaruh, tetapi jumlah yang tepat berbeda untuk setiap orang. Karena itu set dan repetisi dapat diatur, bukan mengikuti satu resep yang tetap."
+          }
+        }
+      }
+    },
+    "evidence.topic.setsAndRepetitions.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjustable sets and repetitions"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set dan repetisi yang dapat diatur"
+          }
+        }
+      }
+    },
+    "evidence.topic.shoulderFlexion.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raising the arm forward while turning the palm up practises coordinated shoulder movement, which is often altered after stroke. This exact combination is movement practice, not a clinical shoulder test."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengangkat lengan ke depan sambil memutar telapak ke atas melatih gerakan bahu yang terkoordinasi, yang sering berubah setelah stroke. Kombinasi ini adalah latihan gerakan, bukan tes bahu klinis."
+          }
+        }
+      }
+    },
+    "evidence.topic.sideSelection.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The side follows your needs and your therapist's advice. Training both arms may help, but studies do not show it is always better than training one side."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisi latihan mengikuti kebutuhanmu dan saran terapis. Melatih kedua lengan mungkin membantu, tetapi penelitian tidak menunjukkan bahwa cara ini selalu lebih baik daripada melatih satu sisi."
+          }
+        }
+      }
+    },
+    "evidence.topic.sideSelection.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left, right or both sides"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisi kiri, kanan, atau keduanya"
+          }
+        }
+      }
+    },
+    "evidence.topic.sitToStand.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standing up from a chair uses leg strength, balance and posture. A Cochrane review and later trials found improvements from sit-to-stand training. Use a stable chair and have someone nearby if you might fall."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berdiri dari kursi memakai kekuatan kaki, keseimbangan, dan postur. Tinjauan Cochrane dan uji klinis berikutnya menemukan perbaikan dari latihan duduk ke berdiri. Gunakan kursi yang kokoh dan minta seseorang mendampingi jika kamu berisiko jatuh."
+          }
+        }
+      }
+    },
+    "evidence.topic.smoothness.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smoothness is studied as a sign of coordination after stroke, but methods vary and are not fully validated. Tuntun treats it as an exploratory indicator."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehalusan gerakan diteliti sebagai tanda koordinasi setelah stroke, tetapi metodenya beragam dan belum sepenuhnya tervalidasi. Tuntun memperlakukannya sebagai indikator penjajakan."
+          }
+        }
+      }
+    },
+    "evidence.topic.smoothness.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path smoothness"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehalusan lintasan"
+          }
+        }
+      }
+    },
+    "evidence.topic.spreading.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spreading the fingers practises opening the hand and moving fingers separately. Studies support training selective finger control, though not this exact movement or amount."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merenggangkan jari melatih membuka tangan dan menggerakkan jari secara terpisah. Penelitian mendukung latihan kendali jari, meskipun bukan gerakan atau jumlah yang persis ini."
+          }
+        }
+      }
+    },
+    "evidence.topic.summary.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logs and progress reviews help people keep up home exercise. A completed exercise means the app's repetition goal was met, not that recovery has happened."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan dan tinjauan progres membantu orang tetap rutin berlatih di rumah. Latihan selesai berarti target repetisi aplikasi tercapai, bukan berarti pemulihan sudah terjadi."
+          }
+        }
+      }
+    },
+    "evidence.topic.summary.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary and practice history"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringkasan dan riwayat latihan"
+          }
+        }
+      }
+    },
+    "evidence.topic.trend.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the direction of your own results over time. Changes can come from recovery, learning, tiredness, pain or camera placement; it is not a diagnosis."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunjukkan arah hasilmu sendiri dari waktu ke waktu. Perubahan bisa karena pemulihan, belajar, lelah, nyeri, atau letak kamera; ini bukan diagnosis."
+          }
+        }
+      }
+    },
+    "evidence.topic.trend.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparison with earlier sessions"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perbandingan dengan sesi sebelumnya"
+          }
+        }
+      }
+    },
     "exercise.extensionSequence" : {
       "extractionState" : "manual",
       "localizations" : {

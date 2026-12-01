@@ -205,6 +205,16 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             title: Text("plan.intro.voice.title"),
             message: Text("plan.intro.voice.message")
         )
+
+        if !viewModel.isPreparingSession {
+            TMTherapyInfoCard(
+                symbol: "book.closed",
+                title: Text("evidence.introTitle"),
+                message: Text("evidence.introMessage"),
+                actionTitle: "evidence.showSources",
+                action: viewModel.showSources
+            )
+        }
     }
 }
 
@@ -239,6 +249,7 @@ private final class MockDailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol
     func performAction() {}
     func exit() {}
     func skip() {}
+    func showSources() {}
 }
 
 /// The page renders only with a plan row, so this preview checks that the screen builds

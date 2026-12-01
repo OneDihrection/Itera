@@ -161,6 +161,12 @@ Components/DebugRibbon.swift exists only in debug builds (`#if DEBUG`). `.debugO
 
 Components/TherapyIntroCards.swift (2026-11-23) owns the intro's tiles on `canvas` grey: `TMTherapyStatTile` (a 52 pt bold value over a muted unit, filling an equal share of its row) and `TMTherapyInfoCard` (an SF Symbol, green `success` by default as in the mockup, beside a bold line over a regular line; the message may use String Catalog Markdown such as **Stop**). They take values only. `TMDetailStatTile` was not reused: its value is 26 pt and its caption reads as a sentence, not a unit.
 
+`TMTherapyInfoCard` takes an optional trailing text action (`actionTitle`, `action`), drawn as a `TMTherapyTextButton` beside the text or under it when space is short; the button stays its own VoiceOver element (2026-12-01).
+
+## Scientific sources (2026-12-01)
+
+`TMEvidenceTopicCard` (Components/TherapyEvidence.swift) shows one cited topic: a bold title, a muted plain-language summary and one row per paper (`TMEvidenceLink`: title and URL) with a `doc.text` icon, the wrapped title and an `arrow.up.right` glyph in `brandInk`. Each row is a `Link` of at least 44 pt that opens in Safari, with a VoiceOver hint saying so. `fill` defaults to `canvas`; the sources page passes `progressCanvas`. It takes values only; the evidence catalog lives in Features/Routine.
+
 `TMTherapyProgressMetric` (Components/TherapyProgressSummary.swift) is the Progress pages' metric tile: a `brand` icon in a soft square, a large value and a muted unit. `TMTherapyProgressSessionCard` and the movement report share it.
 
 

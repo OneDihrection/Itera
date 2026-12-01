@@ -122,8 +122,33 @@ struct TMExerciseDetailView<ViewModel: ExerciseDetailViewModelProtocol>: View {
             .foregroundStyle(TherapyPalette.muted)
             .fixedSize(horizontal: false, vertical: true)
 
+        sources
+
         if !progress.sessionsOnDay.isEmpty {
             recordDeletion(progress)
+        }
+    }
+
+    // MARK: - Scientific sources
+
+    /// The research behind the exercise and the limits of the camera figures above, with links
+    /// that open in Safari.
+    @ViewBuilder
+    private var sources: some View {
+        if !viewModel.evidence.isEmpty {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("evidence.sectionTitle")
+                    .typography(.title3, weight: .bold)
+                    .accessibilityAddTraits(.isHeader)
+
+                ForEach(viewModel.evidence) { topic in
+                    TMEvidenceTopicCard(
+                        title: Text(LocalizedStringKey(topic.titleKey)),
+                        summary: Text(LocalizedStringKey(topic.summaryKey)),
+                        links: topic.sources.map { TMEvidenceLink(title: $0.title, url: $0.url) }
+                    )
+                }
+            }
         }
     }
 
@@ -1163,6 +1188,7 @@ private enum ExerciseDetailFormat {
 @Observable
 private final class MockExerciseDetailViewModel: ExerciseDetailViewModelProtocol {
     let exerciseID = "armRaise"
+    let evidence = [ExerciseEvidence.topic(forExerciseID: "armRaise"), ExerciseEvidence.measurement].compactMap { $0 }
     let titleKey = "session.armRaise"
     let recordsSeveralSets = false
     let clipDeleteErrorKey: String? = nil
