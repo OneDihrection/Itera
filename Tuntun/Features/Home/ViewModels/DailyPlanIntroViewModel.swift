@@ -59,6 +59,9 @@ protocol DailyPlanIntroViewModelProtocol: AnyObject, Observable {
     func exit()
     /// Skip on the page: stops the countdown and opens the session at once.
     func skip()
+    /// Pauses the countdown and floats this exercise's scientific sources over the page.
+    /// Closing them leaves the countdown paused until the caregiver resumes it.
+    func showSources()
 }
 
 /// The page before each daily-plan exercise. It reads nothing aloud: the page shows what the
@@ -87,6 +90,7 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
     private let plan: DailyPlanViewModel
     @ObservationIgnored private let audioService: SessionAudioService
     private let readiness: TherapyReadinessViewModel
+    @ObservationIgnored private let router: any DailyPlanRouterProtocol
     @ObservationIgnored private var countdownTask: Task<Void, Never>?
     @ObservationIgnored private var audioSubscription: AnyCancellable?
 
@@ -98,13 +102,15 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
         automatic: Bool,
         plan: DailyPlanViewModel,
         audioService: SessionAudioService,
-        readiness: TherapyReadinessViewModel
+        readiness: TherapyReadinessViewModel,
+        router: any DailyPlanRouterProtocol
     ) {
         self.itemID = itemID
         self.automatic = automatic
         self.plan = plan
         self.audioService = audioService
         self.readiness = readiness
+        self.router = router
     }
 
     // MARK: - State
@@ -240,6 +246,12 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
 
     func becameActive() {
         if countdownPaused {
+            // Returning from a paper opened in Safari keeps the countdown paused under the
+            // sources; only Pause or voice "go" resumes it then.
+            guard !router.isShowingEvidence else {
+                return
+            }
+
             resumeCountdown()
             return
         }
@@ -265,6 +277,11 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
 
     func skip() {
         finishCountdown()
+    }
+
+    func showSources() {
+        pauseCountdown()
+        router.showEvidence(itemID: itemID)
     }
 
     /// Ends today's plan from either intro: `plan.end()` dismisses the cover and clears

@@ -12,6 +12,7 @@ import Observation
 protocol HomeViewModelProtocol: AnyObject, Observable {
     var path: [HomeRoute] { get set }
     var panel: HomePanel? { get set }
+    var preferencesPath: [PreferencesRoute] { get set }
     var cover: PlanCover? { get set }
     var rows: [DailyPlanRow] { get }
     var errorKey: String? { get }
@@ -102,7 +103,21 @@ final class HomeScreenViewModel: HomeViewModelProtocol {
             router.panel
         }
         set {
+            guard newValue != nil else {
+                router.dismissPanel()
+                return
+            }
+
             router.panel = newValue
+        }
+    }
+
+    var preferencesPath: [PreferencesRoute] {
+        get {
+            router.preferencesPath
+        }
+        set {
+            router.preferencesPath = newValue
         }
     }
 

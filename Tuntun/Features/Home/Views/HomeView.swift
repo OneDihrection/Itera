@@ -41,12 +41,23 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
         // Preferences floats over the whole stack on a frosted backdrop, like History's
         // exercise detail. A system sheet cannot frost what lies behind it.
         .overlay {
-            panel
+            // While the plan's cover shows, the cover hosts the panel instead.
+            TMHomePanelHost(
+                panel: viewModel.cover == nil ? $viewModel.panel : .constant(nil),
+                preferencesPath: $viewModel.preferencesPath,
+                builder: builder
+            )
         }
         .animation(.easeInOut(duration: 0.25), value: viewModel.panel)
         .fullScreenCover(item: $viewModel.cover) { cover in
-            TMPlanCoverHost(route: cover.route, builder: builder)
-                .modalEnvironment(buttonFeedback: buttonFeedback)
+            // The after-rest intro lives in the cover, which hides Beranda's own overlay.
+            TMPlanCoverHost(
+                route: cover.route,
+                panel: $viewModel.panel,
+                preferencesPath: $viewModel.preferencesPath,
+                builder: builder
+            )
+            .modalEnvironment(buttonFeedback: buttonFeedback)
         }
     }
 
@@ -60,33 +71,6 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
                 itemID: itemID,
                 automatic: false
             )
-        }
-    }
-
-    @ViewBuilder
-    private var panel: some View {
-        if let panel = viewModel.panel {
-            TMDetailPanel(
-                closeTitle: "action.close",
-                maxWidth: 720,
-                scrollsContent: false,
-                showsCloseButton: false
-            ) {
-                viewModel.panel = nil
-            } content: {
-                NavigationStack {
-                    panelContent(panel)
-                }
-            }
-            .transition(.opacity)
-        }
-    }
-
-    @ViewBuilder
-    private func panelContent(_ panel: HomePanel) -> some View {
-        switch panel {
-        case .practicePreferences:
-            builder.buildPracticePreferences()
         }
     }
 
@@ -608,6 +592,7 @@ struct TMHomeView<ViewModel: HomeViewModelProtocol, Builder: HomeContentBuildabl
 private final class MockHomeViewModel: HomeViewModelProtocol {
     var path: [HomeRoute] = []
     var panel: HomePanel?
+    var preferencesPath: [PreferencesRoute] = []
     var cover: PlanCover?
     let rows: [DailyPlanRow]
     let errorKey: String? = nil
@@ -673,6 +658,10 @@ private struct MockHomeBuilder: HomeContentBuildable {
 
     @ViewBuilder func buildPracticePreferences() -> some View {
         Text(verbatim: "Settings")
+    }
+
+    @ViewBuilder func buildEvidenceSources(focusExerciseID: String?) -> some View {
+        Text(verbatim: "Sources \(focusExerciseID ?? "all")")
     }
 }
 

@@ -44,6 +44,9 @@ protocol ExerciseDetailViewModelProtocol: AnyObject, Observable {
     /// The exercise's raw value, the same ID the daily plan uses.
     var exerciseID: String { get }
     var titleKey: String { get }
+    /// The exercise's scientific sources, then the limits of camera measurement, since the
+    /// panel shows camera-derived figures.
+    var evidence: [EvidenceTopic] { get }
     /// The side every session of the day practised, named in the title; nil when they differ.
     var titleSide: TherapySide? { get }
     /// Start of the day shown.
@@ -144,6 +147,12 @@ final class ExerciseDetailViewModel: ExerciseDetailViewModelProtocol {
 
     var exerciseID: String {
         exercise.exerciseID
+    }
+
+    var evidence: [EvidenceTopic] {
+        let exerciseTopic = ExerciseEvidence.topic(forExerciseID: exerciseID)
+
+        return [exerciseTopic, ExerciseEvidence.measurement].compactMap { $0 }
     }
 
     var titleKey: String {

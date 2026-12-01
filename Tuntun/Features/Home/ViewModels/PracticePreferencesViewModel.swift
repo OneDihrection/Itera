@@ -74,6 +74,8 @@ protocol PracticePreferencesViewModelProtocol: AnyObject, Observable {
     var voiceFallback: VoicePermissionFallback? { get }
 
     func done()
+    /// Pushes every scientific source onto the panel's stack.
+    func openEvidenceSources()
     func refreshPermissions()
     /// Requests the missing voice permissions, or opens the system Settings when they were denied.
     func resolveVoiceAccess() async
@@ -184,6 +186,10 @@ final class PracticePreferencesViewModel: PracticePreferencesViewModelProtocol {
 
     func done() {
         router.dismissPanel()
+    }
+
+    func openEvidenceSources() {
+        router.openEvidenceSources()
     }
 
     // MARK: - Voice control

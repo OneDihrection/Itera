@@ -24,13 +24,22 @@ enum HomeRoute: Hashable {
     }
 }
 
-/// A panel floating over Beranda on a frosted backdrop, like History's exercise detail.
-enum HomePanel: String, Identifiable {
+/// A panel floating over Beranda, or over the plan's cover, on a frosted backdrop, like
+/// History's exercise detail.
+enum HomePanel: Hashable, Identifiable {
     case practicePreferences
+    /// One exercise's scientific sources, opened from its intro.
+    case evidence(itemID: String)
 
     var id: Self {
         self
     }
+}
+
+/// A page pushed inside the Preferences panel's own stack.
+enum PreferencesRoute: Hashable {
+    /// Every scientific source, by group.
+    case evidenceSources
 }
 
 /// A page in the full-screen cover that runs today's plan. The cover stays mounted while its
@@ -62,6 +71,7 @@ struct PlanCover: Identifiable {
 @MainActor
 protocol HomeRouterProtocol: AnyObject {
     func openPracticePreferences()
+    func openEvidenceSources()
     func dismissPanel()
 }
 
@@ -69,8 +79,12 @@ protocol HomeRouterProtocol: AnyObject {
 @MainActor
 protocol DailyPlanRouterProtocol: AnyObject {
     var isCoverPresented: Bool { get }
+    /// An intro's scientific sources are floating over it.
+    var isShowingEvidence: Bool { get }
 
     func showIntro(itemID: String)
+    /// Floats one exercise's scientific sources over its intro, on Beranda or in the cover.
+    func showEvidence(itemID: String)
     func presentCover(_ route: PlanCoverRoute)
     /// Changes the visible cover's page in place; presents one when none is visible.
     func replaceCover(with route: PlanCoverRoute)
@@ -87,7 +101,8 @@ protocol SessionRouterProtocol: AnyObject {
 
 // MARK: - Router
 
-/// Beranda's router: owns its stack path, its Preferences panel and the full-screen cover the
+/// Beranda's router: owns its stack path, its floating panel (Preferences, with its own stack
+/// path, or an exercise's sources) and the full-screen cover the
 /// plan's sessions, rest and next intro share. Beranda's screen model forwards this state to its
 /// view; the settings page, the plan and the session pages each receive this router through their
 /// initializers as their own narrow protocol.
@@ -96,30 +111,52 @@ protocol SessionRouterProtocol: AnyObject {
 final class HomeRouter: HomeRouterProtocol, DailyPlanRouterProtocol, SessionRouterProtocol {
     var path: [HomeRoute] = []
     var panel: HomePanel?
+    /// The Preferences panel's own stack, cleared whenever the panel closes.
+    var preferencesPath: [PreferencesRoute] = []
     var cover: PlanCover?
 
     var isCoverPresented: Bool {
         cover != nil
     }
 
+    var isShowingEvidence: Bool {
+        guard case .evidence = panel else {
+            return false
+        }
+
+        return true
+    }
+
     func openPracticePreferences() {
         panel = .practicePreferences
     }
 
+    func openEvidenceSources() {
+        preferencesPath.append(.evidenceSources)
+    }
+
     func dismissPanel() {
         panel = nil
+        preferencesPath.removeAll()
     }
 
     func showIntro(itemID: String) {
         path.append(.planIntro(itemID))
     }
 
+    func showEvidence(itemID: String) {
+        panel = .evidence(itemID: itemID)
+    }
+
     func presentCover(_ route: PlanCoverRoute) {
+        closeEvidence()
         cover = PlanCover(route: route)
     }
 
     /// Keeps the cover's identity so it stays mounted and only its page changes.
     func replaceCover(with route: PlanCoverRoute) {
+        closeEvidence()
+
         guard cover != nil else {
             cover = PlanCover(route: route)
             return
@@ -130,7 +167,7 @@ final class HomeRouter: HomeRouterProtocol, DailyPlanRouterProtocol, SessionRout
 
     func endRun() {
         cover = nil
-        panel = nil
+        dismissPanel()
         path.removeAll()
     }
 
@@ -140,5 +177,14 @@ final class HomeRouter: HomeRouterProtocol, DailyPlanRouterProtocol, SessionRout
 
     func closeSession() {
         cover = nil
+    }
+
+    /// A session or the next page never opens under an intro's sources.
+    private func closeEvidence() {
+        guard isShowingEvidence else {
+            return
+        }
+
+        panel = nil
     }
 }

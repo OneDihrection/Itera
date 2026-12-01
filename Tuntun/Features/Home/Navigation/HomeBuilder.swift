@@ -46,12 +46,19 @@ protocol DailyPlanNextContentBuildable {
     ) -> DailyPlanIntroScreen
 }
 
-/// What Beranda can push, present as a sheet, or show in its plan cover.
-protocol HomeContentBuildable: PlanCoverBuildable, DailyPlanNextContentBuildable {
+/// The floating panel's pages, over Beranda or over the plan's cover.
+protocol HomePanelBuildable {
     associatedtype PracticePreferencesScreen: View
+    associatedtype EvidenceSourcesScreen: View
 
     @ViewBuilder @MainActor func buildPracticePreferences() -> PracticePreferencesScreen
+
+    /// Every scientific source, or one exercise's when `focusExerciseID` is set.
+    @ViewBuilder @MainActor func buildEvidenceSources(focusExerciseID: String?) -> EvidenceSourcesScreen
 }
+
+/// What Beranda can push, present as a sheet, or show in its plan cover.
+protocol HomeContentBuildable: PlanCoverBuildable, DailyPlanNextContentBuildable, HomePanelBuildable {}
 
 @MainActor
 final class HomeBuilder: HomeContentBuildable {
@@ -95,7 +102,8 @@ final class HomeBuilder: HomeContentBuildable {
                 permissionService: dependency.permissionService,
                 audioService: dependency.audioService,
                 historyRecoveryService: dependency.historyRecoveryService
-            )
+            ),
+            router: dependency.homeRouter
         )
 
         TMDailyPlanIntroView(viewModel: viewModel)
@@ -109,6 +117,13 @@ final class HomeBuilder: HomeContentBuildable {
         )
 
         TMPracticePreferencesView(viewModel: viewModel)
+    }
+
+    @ViewBuilder func buildEvidenceSources(focusExerciseID: String?) -> some View {
+        TMEvidenceSourcesView(
+            focusExerciseID: focusExerciseID,
+            router: dependency.homeRouter
+        )
     }
 
     // MARK: - Plan cover

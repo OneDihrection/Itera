@@ -35,6 +35,7 @@ struct TMPracticePreferencesView<ViewModel: PracticePreferencesViewModelProtocol
             recordingSection
             displaySection
             soundSection
+            evidenceSection
         }
         .environment(\.editMode, .constant(arranging ? .active : .inactive))
         .scrollContentBackground(.hidden)
@@ -438,6 +439,36 @@ struct TMPracticePreferencesView<ViewModel: PracticePreferencesViewModelProtocol
         .listRowBackground(TherapyPalette.progressCanvas)
     }
 
+    // MARK: - Scientific sources
+
+    /// The research behind the exercises, where App Review and caregivers expect to find it.
+    private var evidenceSection: some View {
+        Section {
+            Button {
+                viewModel.openEvidenceSources()
+            } label: {
+                HStack {
+                    Text("evidence.showAll")
+                        .foregroundStyle(TherapyPalette.ink)
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .typography(.footnote, weight: .semiBold)
+                        .foregroundStyle(TherapyPalette.muted)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .frame(minHeight: 64)
+        } header: {
+            TMSettingsSectionHeader(title: "evidence.title", symbol: "book.closed")
+        } footer: {
+            footer("evidence.settingsFooter")
+        }
+        .listRowBackground(TherapyPalette.progressCanvas)
+    }
+
     private func visibilityWarning(_ key: LocalizedStringKey) -> some View {
         Label(key, systemImage: "exclamationmark.triangle")
             .typography(.footnote)
@@ -522,6 +553,7 @@ private final class MockPracticePreferencesViewModel: PracticePreferencesViewMod
     }
 
     func done() {}
+    func openEvidenceSources() {}
     func refreshPermissions() {}
     func resolveVoiceAccess() async {}
 }
