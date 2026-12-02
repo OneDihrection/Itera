@@ -45,6 +45,8 @@ protocol DailyPlanIntroViewModelProtocol: AnyObject, Observable {
     var showsFlowActions: Bool { get }
     /// The countdown is paused by Pause, by voice "stop" or by leaving the app.
     var countdownPaused: Bool { get }
+    /// How many papers support this exercise; 0 hides the sources link.
+    var evidenceCount: Int { get }
 
     func appear()
     func disappear()
@@ -114,6 +116,10 @@ final class DailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol {
     }
 
     // MARK: - State
+
+    var evidenceCount: Int {
+        ExerciseEvidence.topic(forExerciseID: itemID)?.sources.count ?? 0
+    }
 
     var row: DailyPlanRow? {
         plan.rows().first { $0.id == itemID }

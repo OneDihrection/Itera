@@ -53,43 +53,8 @@ struct TMTherapyInfoCard: View {
     let title: Text
     let message: Text
     var fill: Color = TherapyPalette.canvas
-    /// An optional trailing text action, such as opening the exercise's sources.
-    var actionTitle: LocalizedStringKey? = nil
-    var action: (() -> Void)? = nil
 
     var body: some View {
-        if let actionTitle, let action {
-            // The button stays its own VoiceOver element beside the combined text.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    content
-
-                    TMTherapyTextButton(title: actionTitle, action: action)
-                        .fixedSize()
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    content
-
-                    TMTherapyTextButton(title: actionTitle, action: action)
-                        .padding(.leading, 34)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .accessibilityElement(children: .contain)
-        } else {
-            content
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-    }
-
-    private var content: some View {
         HStack(alignment: .center, spacing: 16) {
             Image(systemName: symbol)
                 .typography(size: 24, weight: .medium, relativeTo: .title3)
@@ -107,7 +72,10 @@ struct TMTherapyInfoCard: View {
             .foregroundStyle(TherapyPalette.ink)
             .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

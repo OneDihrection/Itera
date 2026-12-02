@@ -131,23 +131,38 @@ struct TMExerciseDetailView<ViewModel: ExerciseDetailViewModelProtocol>: View {
 
     // MARK: - Scientific sources
 
-    /// The research behind the exercise and the limits of the camera figures above, with links
-    /// that open in Safari.
+    /// The research behind the exercise and the camera figures, folded behind "Berdasarkan N
+    /// sumber ilmiah" under the camera-estimate note. Each topic opens with its one sentence.
     @ViewBuilder
     private var sources: some View {
-        if !viewModel.evidence.isEmpty {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("evidence.sectionTitle")
-                    .typography(.title3, weight: .bold)
-                    .accessibilityAddTraits(.isHeader)
+        let count = ExerciseEvidence.uniqueSources(of: viewModel.evidence).count
 
-                ForEach(viewModel.evidence) { topic in
-                    TMEvidenceTopicCard(
-                        title: Text(LocalizedStringKey(topic.titleKey)),
-                        summary: Text(LocalizedStringKey(topic.summaryKey)),
-                        links: topic.sources.map { TMEvidenceLink(title: $0.title, url: $0.url) }
-                    )
+        if count > 0 {
+            TMEvidenceDisclosure(count: count) {
+                ForEach(Array(viewModel.evidence.enumerated()), id: \.element.id) { index, topic in
+                    evidenceTopic(topic, isFirst: index == 0)
                 }
+            }
+        }
+    }
+
+    /// The exercise's own topic leads with its sentence; the camera topic follows under a heading.
+    private func evidenceTopic(_ topic: EvidenceTopic, isFirst: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(isFirst ? LocalizedStringKey(topic.summaryKey) : "evidence.cameraHeader")
+                .typography(size: 18, weight: isFirst ? .regular : .bold, relativeTo: .body)
+                .foregroundStyle(isFirst ? TherapyPalette.muted : TherapyPalette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, isFirst ? 0 : 12)
+
+            ForEach(topic.sources) { source in
+                TMEvidenceSourceRow(
+                    link: TMEvidenceLink(
+                        title: source.title,
+                        detail: source.detail,
+                        url: source.url
+                    )
+                )
             }
         }
     }

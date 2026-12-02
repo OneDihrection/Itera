@@ -76,7 +76,8 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             actionTitle: viewModel.actionTitleKey.map { LocalizedStringKey($0) },
             actionDisabled: viewModel.actionDisabled,
             onAction: viewModel.performAction,
-            flowActions: flowActions
+            flowActions: flowActions,
+            focusLink: focusLink
         ) {
             demonstration
         } targets: {
@@ -97,6 +98,18 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             pause: viewModel.togglePause,
             stop: viewModel.exit,
             skip: viewModel.skip
+        )
+    }
+
+    /// "Berdasarkan 4 sumber ilmiah" under the focus text, except while readiness opens the session.
+    private var focusLink: TMTherapyIntroLink? {
+        guard viewModel.evidenceCount > 0, !viewModel.isPreparingSession else {
+            return nil
+        }
+
+        return TMTherapyIntroLink(
+            count: viewModel.evidenceCount,
+            action: viewModel.showSources
         )
     }
 
@@ -205,16 +218,6 @@ struct TMDailyPlanIntroView<ViewModel: DailyPlanIntroViewModelProtocol>: View {
             title: Text("plan.intro.voice.title"),
             message: Text("plan.intro.voice.message")
         )
-
-        if !viewModel.isPreparingSession {
-            TMTherapyInfoCard(
-                symbol: "book.closed",
-                title: Text("evidence.introTitle"),
-                message: Text("evidence.introMessage"),
-                actionTitle: "evidence.showSources",
-                action: viewModel.showSources
-            )
-        }
     }
 }
 
@@ -240,6 +243,7 @@ private final class MockDailyPlanIntroViewModel: DailyPlanIntroViewModelProtocol
     let readinessMessageKey: String? = nil
     let showsFlowActions = true
     let countdownPaused = false
+    let evidenceCount = 4
 
     func appear() {}
     func disappear() {}
