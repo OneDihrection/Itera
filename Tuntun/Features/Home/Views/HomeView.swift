@@ -660,8 +660,15 @@ private struct MockHomeBuilder: HomeContentBuildable {
         Text(verbatim: "Settings")
     }
 
-    @ViewBuilder func buildEvidenceSources(focusExerciseID: String?) -> some View {
-        Text(verbatim: "Sources \(focusExerciseID ?? "all")")
+    @ViewBuilder func buildEvidenceIndex() -> some View {
+        Text(verbatim: "Sources")
+    }
+
+    @ViewBuilder func buildEvidenceTopic(
+        id: String,
+        isPanelRoot: Bool
+    ) -> some View {
+        Text(verbatim: "Sources \(id)")
     }
 }
 

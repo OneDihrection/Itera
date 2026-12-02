@@ -49,12 +49,20 @@ protocol DailyPlanNextContentBuildable {
 /// The floating panel's pages, over Beranda or over the plan's cover.
 protocol HomePanelBuildable {
     associatedtype PracticePreferencesScreen: View
-    associatedtype EvidenceSourcesScreen: View
+    associatedtype EvidenceIndexScreen: View
+    associatedtype EvidenceTopicScreen: View
 
     @ViewBuilder @MainActor func buildPracticePreferences() -> PracticePreferencesScreen
 
-    /// Every scientific source, or one exercise's when `focusExerciseID` is set.
-    @ViewBuilder @MainActor func buildEvidenceSources(focusExerciseID: String?) -> EvidenceSourcesScreen
+    /// Every topic with scientific sources, by group.
+    @ViewBuilder @MainActor func buildEvidenceIndex() -> EvidenceIndexScreen
+
+    /// One topic's sources. `isPanelRoot` when an intro opened it, so it brings Done and a way
+    /// to every source.
+    @ViewBuilder @MainActor func buildEvidenceTopic(
+        id: String,
+        isPanelRoot: Bool
+    ) -> EvidenceTopicScreen
 }
 
 /// What Beranda can push, present as a sheet, or show in its plan cover.
@@ -119,9 +127,17 @@ final class HomeBuilder: HomeContentBuildable {
         TMPracticePreferencesView(viewModel: viewModel)
     }
 
-    @ViewBuilder func buildEvidenceSources(focusExerciseID: String?) -> some View {
-        TMEvidenceSourcesView(
-            focusExerciseID: focusExerciseID,
+    @ViewBuilder func buildEvidenceIndex() -> some View {
+        TMEvidenceIndexView(router: dependency.homeRouter)
+    }
+
+    @ViewBuilder func buildEvidenceTopic(
+        id: String,
+        isPanelRoot: Bool
+    ) -> some View {
+        TMEvidenceTopicView(
+            topicID: id,
+            isPanelRoot: isPanelRoot,
             router: dependency.homeRouter
         )
     }

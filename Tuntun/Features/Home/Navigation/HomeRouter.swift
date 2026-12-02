@@ -36,10 +36,12 @@ enum HomePanel: Hashable, Identifiable {
     }
 }
 
-/// A page pushed inside the Preferences panel's own stack.
+/// A page pushed inside the panel's own stack.
 enum PreferencesRoute: Hashable {
-    /// Every scientific source, by group.
+    /// The index of scientific sources, by group.
     case evidenceSources
+    /// One topic's sources, by topic ID.
+    case evidenceTopic(String)
 }
 
 /// A page in the full-screen cover that runs today's plan. The cover stays mounted while its
@@ -72,6 +74,7 @@ struct PlanCover: Identifiable {
 protocol HomeRouterProtocol: AnyObject {
     func openPracticePreferences()
     func openEvidenceSources()
+    func openEvidenceTopic(_ id: String)
     func dismissPanel()
 }
 
@@ -111,7 +114,7 @@ protocol SessionRouterProtocol: AnyObject {
 final class HomeRouter: HomeRouterProtocol, DailyPlanRouterProtocol, SessionRouterProtocol {
     var path: [HomeRoute] = []
     var panel: HomePanel?
-    /// The Preferences panel's own stack, cleared whenever the panel closes.
+    /// The panel's own stack (the sources index and topics), cleared whenever the panel closes.
     var preferencesPath: [PreferencesRoute] = []
     var cover: PlanCover?
 
@@ -133,6 +136,10 @@ final class HomeRouter: HomeRouterProtocol, DailyPlanRouterProtocol, SessionRout
 
     func openEvidenceSources() {
         preferencesPath.append(.evidenceSources)
+    }
+
+    func openEvidenceTopic(_ id: String) {
+        preferencesPath.append(.evidenceTopic(id))
     }
 
     func dismissPanel() {

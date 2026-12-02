@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The Home panel floating on a frosted backdrop: Preferences (with its own stack, which can push
-/// every scientific source) or one exercise's sources opened from its intro. Beranda draws it over
+/// the sources index and its topics) or one exercise's sources opened from its intro. Beranda draws it over
 /// its stack and the plan's cover over its page; both bind the same `HomeRouter` state.
 struct TMHomePanelHost<Builder: HomePanelBuildable>: View {
     @Binding var panel: HomePanel?
@@ -42,7 +42,10 @@ struct TMHomePanelHost<Builder: HomePanelBuildable>: View {
         case .practicePreferences:
             builder.buildPracticePreferences()
         case .evidence(let itemID):
-            builder.buildEvidenceSources(focusExerciseID: itemID)
+            builder.buildEvidenceTopic(
+                id: itemID,
+                isPanelRoot: true
+            )
         }
     }
 
@@ -50,7 +53,12 @@ struct TMHomePanelHost<Builder: HomePanelBuildable>: View {
     private func destination(_ route: PreferencesRoute) -> some View {
         switch route {
         case .evidenceSources:
-            builder.buildEvidenceSources(focusExerciseID: nil)
+            builder.buildEvidenceIndex()
+        case .evidenceTopic(let id):
+            builder.buildEvidenceTopic(
+                id: id,
+                isPanelRoot: false
+            )
         }
     }
 }

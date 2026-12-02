@@ -181,6 +181,13 @@ struct TMTherapyIntroFlowActions {
     let skip: () -> Void
 }
 
+/// The quiet "Berdasarkan 4 sumber ilmiah ›" link under the intro's focus text, next to the claim
+/// the sources support.
+struct TMTherapyIntroLink {
+    let count: Int
+    let action: () -> Void
+}
+
 /// The page before an exercise, laid out like the product owner's mockup (2026-11-23): the
 /// exercise title and two columns. The left column is the exercise's own demonstration on a pale
 /// blue panel; the right column says what the exercise trains, shows the target as stat tiles, and
@@ -205,6 +212,8 @@ struct TMTherapyExerciseIntro<Media: View, Targets: View, Notes: View>: View {
     var onAction: () -> Void = {}
     /// Pause, End and Skip at the bottom of the page, when the caller passes them.
     var flowActions: TMTherapyIntroFlowActions? = nil
+    /// The sources behind the focus text, as a small link under it.
+    var focusLink: TMTherapyIntroLink? = nil
     @ViewBuilder let media: Media
     /// The stat tiles, laid out in one row of equal widths.
     @ViewBuilder let targets: Targets
@@ -328,6 +337,13 @@ struct TMTherapyExerciseIntro<Media: View, Targets: View, Notes: View>: View {
             focus
                 .typography(size: 26, weight: .regular, relativeTo: .title3)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if let focusLink {
+                TMEvidenceCountLink(
+                    count: focusLink.count,
+                    action: focusLink.action
+                )
+            }
         }
         .foregroundStyle(TherapyPalette.ink)
     }
